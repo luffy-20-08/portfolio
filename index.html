@@ -1,36 +1,256 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Himasnhu Shinde - Portfolio</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio — First-Glance Achievements & Career Highlights</title>
+  <meta
+    name="description"
+    content="Simple, stylish professional portfolio highlighting key achievements, measurable impact, experience, and projects."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("portfolio-theme");
+        var theme = saved || "dark";
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-    <header>
-        <h1>Himasnhu Shinde</h1>
-    </header>
-    
-    <section id="about">
-        <h2>About Me</h2>
-        <p>Hello! I am Himanshu Shinde, a first-year Diploma student in Computer Science & Engineering studying at Sanjay Ghodawat Institute. Passionate about coding and technology!</p>
+  <!-- Subtle Top Atmospheric Blue Glow (Zero Purple) -->
+  <div class="bg-aura" aria-hidden="true"></div>
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="Home">
+        <span class="brand-mark" id="brand-initials">HS</span>
+        <span class="brand-name" id="brand-name">Himanshu Prafull Shinde</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#achievements">Highlights</a>
+        <a href="#experience">Experience &amp; Education</a>
+        <a href="#projects">Projects</a>
+        <a href="#skills">Skills</a>
+      </nav>
+
+      <div class="header-actions">
+        <button
+          class="theme-toggle"
+          id="theme-toggle"
+          type="button"
+          aria-label="Toggle dark mode"
+          aria-pressed="false"
+          title="Toggle dark mode"
+        >
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path>
+            <path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path>
+            <path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+        <a href="#contact" class="btn btn-primary btn-sm header-contact-btn">Contact</a>
+        <button
+          class="menu-toggle"
+          id="menu-toggle"
+          type="button"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+        >
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-nav" id="mobile-nav" hidden>
+      <a href="#achievements">Highlights</a>
+      <a href="#experience">Experience &amp; Education</a>
+      <a href="#projects">Projects</a>
+      <a href="#skills">Skills</a>
+      <a href="#contact" class="mobile-cta">Contact</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO: Manager / HR First-Glance Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-intro">
+          <div class="focus-pill">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span id="profile-badge">Sanjay Ghodawat Institute • CSE</span>
+          </div>
+
+          <h1 class="hero-title" id="profile-name">Himanshu Prafull Shinde</h1>
+          <p class="hero-role" id="profile-role">Diploma CSE (3rd Year) • AI/ML Intern at DRDO, Pune</p>
+          <p class="hero-tagline" id="profile-tagline">
+            Computer Science &amp; Engineering student at Sanjay Ghodawat Institute with AI/ML internship experience at DRDO, Pune, building practical machine learning and web projects.
+          </p>
+
+          <div class="hero-cta-row">
+            <a href="#achievements" class="btn btn-primary">
+              <span>View Highlights</span>
+              <svg class="btn-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"></path>
+                <path d="m12 5 7 7-7 7"></path>
+              </svg>
+            </a>
+            <button type="button" class="btn btn-outline" id="copy-email-btn" hidden>
+              <span id="copy-email-label">Copy Email</span>
+            </button>
+          </div>
+
+          <div class="hero-meta">
+            <span id="profile-location">Maharashtra, India</span>
+            <span class="meta-sep" id="sep-linkedin" aria-hidden="true" hidden>•</span>
+            <a id="profile-linkedin" href="#" target="_blank" rel="noopener noreferrer" hidden>LinkedIn</a>
+            <span class="meta-sep" id="sep-github" aria-hidden="true" hidden>•</span>
+            <a id="profile-github" href="#" target="_blank" rel="noopener noreferrer" hidden>GitHub</a>
+          </div>
+        </div>
+
+        <!-- FIRST-GLANCE ACHIEVEMENTS SPOTLIGHT CARD -->
+        <aside class="spotlight-card" aria-label="First-Glance Key Achievements">
+          <div class="spotlight-header">
+            <div>
+              <span class="spotlight-eyebrow">AT A GLANCE — KEY HIGHLIGHTS</span>
+              <h2 class="spotlight-heading">Achievements &amp; Credentials</h2>
+            </div>
+            <span class="spotlight-badge">DRDO • AI/ML • CSE</span>
+          </div>
+
+          <!-- Key KPI Strip -->
+          <div class="kpi-strip" id="first-glance-kpis"></div>
+
+          <!-- Top 3 Spotlight Achievements -->
+          <div class="spotlight-list" id="spotlight-achievements"></div>
+        </aside>
+      </div>
     </section>
-    
-    <section id="education">
-        <h2>Education</h2>
-        <ul>
-            <li>10th Board - Completed with 78.80%</li>
-            <li>Currently pursuing Diploma in Computer Science & Engineering - Sanjay Ghodawat Institute (1st Year)</li>
-        </ul>
+
+    <!-- FULL ACHIEVEMENTS & RECOGNITION -->
+    <section class="section" id="achievements">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">Track Record</span>
+            <h2 class="section-title">Achievements &amp; Recognition</h2>
+          </div>
+          <div class="filter-pills" id="achievement-filters" role="tablist" aria-label="Filter achievements">
+            <button type="button" class="filter-pill is-active" data-filter="All">All</button>
+            <button type="button" class="filter-pill" data-filter="Internship">Internship</button>
+            <button type="button" class="filter-pill" data-filter="Academics">Academics</button>
+            <button type="button" class="filter-pill" data-filter="Projects">Projects</button>
+          </div>
+        </div>
+
+        <div class="achievements-grid" id="achievements-grid"></div>
+      </div>
     </section>
-    
-    <section id="contact">
-        <h2>Contact</h2>
-        <p>Email: shindehimanshu26@gmail.com</p>
-        <p>LinkedIn: <a href="https://www.linkedin.com/in/himanshushinde16">My Profile</a></p>
+
+    <!-- EXPERIENCE -->
+    <section class="section section-tinted" id="experience">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">Background</span>
+            <h2 class="section-title">Experience &amp; Education</h2>
+          </div>
+        </div>
+
+        <div class="timeline" id="experience-list"></div>
+      </div>
     </section>
-    <footer>
-        &copy; 2025 Himanshu Shine | All Rights Reserved
-    </footer>
+
+    <!-- PROJECTS -->
+    <section class="section" id="projects">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">Selected Work</span>
+            <h2 class="section-title">Featured Projects</h2>
+          </div>
+        </div>
+
+        <div class="projects-grid" id="projects-grid"></div>
+      </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section class="section section-tinted" id="skills">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">Capabilities</span>
+            <h2 class="section-title">Core Skills</h2>
+          </div>
+        </div>
+
+        <div class="skills-grid" id="skills-grid"></div>
+      </div>
+    </section>
+
+    <!-- CONTACT CTA -->
+    <section class="section contact-section" id="contact">
+      <div class="container">
+        <div class="contact-banner">
+          <div class="contact-copy">
+            <span class="spotlight-eyebrow">Let’s Connect</span>
+            <h2>Have a question, idea, or collaboration in mind?</h2>
+            <p>
+              Feel free to reach out directly via email or connect on LinkedIn.
+            </p>
+          </div>
+          <div class="contact-actions">
+            <a
+              href="https://mail.google.com/mail/?view=cm&fs=1&to=shindehimanshu@gmail.com&su=Hello%20Himanshu"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-light"
+              id="contact-email-link"
+            >
+              Email Me
+            </a>
+            <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-glass" id="contact-linkedin-link" hidden>
+              View LinkedIn
+            </a>
+            <a href="https://github.com/luffy-20-08" target="_blank" rel="noopener noreferrer" class="btn btn-glass" id="contact-github-link">
+              GitHub Profile
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span id="current-year"></span> <span id="footer-name">Himanshu Prafull Shinde</span>.</p>
+      <a href="#top" class="back-to-top">Back to top ↑</a>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
