@@ -125,6 +125,12 @@ select, textarea { width: 100%; font: inherit; color: inherit; background: var(-
 .honest strong { display: block; font-size: clamp(2.4rem, 5vw, 4rem); font-weight: 850; font-stretch: 118%; line-height: 1.05; }
 
 .wallet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5vw; align-items: start; }
+.wallet-grid h3 { margin-bottom: 14px; }
+.samples { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 22px; }
+.samples button { display: grid; align-content: start; gap: 2px; padding: 12px 14px; font: inherit; line-height: 1.35; text-align: left; color: inherit; background: none; border: 1.5px solid var(--line); border-radius: 8px; cursor: pointer; }
+.samples button:hover { border-color: currentColor; }
+.samples span { font-size: .95rem; color: var(--soft); }
+.samples [aria-pressed="true"] { border-color: var(--accent); background: var(--raised); box-shadow: inset 0 0 0 1px var(--accent); }
 textarea { margin-top: 6px; resize: vertical; line-height: 1.5; }
 .entry { background: var(--raised); border-radius: 12px; padding: clamp(20px, 3vw, 36px); }
 .entry .amount { font-size: clamp(2.6rem, 6vw, 4.6rem); font-weight: 850; font-stretch: 112%; line-height: 1; letter-spacing: -.02em; }

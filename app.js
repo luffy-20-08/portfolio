@@ -350,19 +350,19 @@
   /* ---------- 3. Payment reader ---------- */
   (function wallet() {
     const SAMPLES = [
-      ["Shop payment", "Payment Successful\n₹1,240.00\nPaid to\nSharma Kirana Store\n21 Dec 2026, 07:42 PM\nUTR: 635512345678\nDebited from A/c XX4321\nPhonePe"],
-      ["Dinner order", "Google Pay\n₹349\nPaid to\nSwiggy\n19 Dec 2026, 9:15 PM\nUPI transaction ID\n635498761234"],
-      ["Two amounts", "Payment Successful\n₹500\n₹650\nPaid to\nMetro Card Recharge\n18/12/2026"],
-      ["Impossible date", "31/02/2026\nPaid ₹80 to Chai Point\nDebited from A/c XX4321"]
+      ["A normal payment", "Every detail gets filled in", "Payment Successful\n₹1,240.00\nPaid to\nSharma Kirana Store\n21 Dec 2026, 07:42 PM\nUTR: 635512345678\nDebited from A/c XX4321\nPhonePe"],
+      ["A Swiggy order", "It works out the category: Food", "Google Pay\n₹349\nPaid to\nSwiggy\n19 Dec 2026, 9:15 PM\nUPI transaction ID\n635498761234"],
+      ["Two different amounts", "It asks which one is right", "Payment Successful\n₹500\n₹650\nPaid to\nMetro Card Recharge\n18/12/2026"],
+      ["A date that doesn’t exist", "It won’t accept 31 February", "31/02/2026\nPaid ₹80 to Chai Point\nDebited from A/c XX4321"]
     ];
     const box = $("#message"), entry = $("#entry"), chips = $("#samples");
     const money = (n) => "₹" + n.toLocaleString("en-IN", { minimumFractionDigits: n % 1 ? 2 : 0 });
     function read() {
       const text = box.value.trim(), r = window.PaymentParser.parsePaymentText(text);
-      [...chips.children].forEach((b, i) => b.setAttribute("aria-pressed", SAMPLES[i][1] === box.value));
+      [...chips.children].forEach((b, i) => b.setAttribute("aria-pressed", SAMPLES[i][2] === box.value));
       const missing = [r.amount === null && "amount", r.date === null && "date"].filter(Boolean);
       const rivals = [...new Set(r.diagnostic.amountCandidates.map((c) => c.amount))];
-      let status = "Ready to save.";
+      let status = "All clear, ready to save.";
       if (!text) status = "Paste a payment message to start.";
       else if (r.amount === null && rivals.length > 1) status = `Which amount is right, ${rivals.slice(0, 3).map(money).join(" or ")}?`;
       else if (missing.length) status = `Couldn’t find a valid ${missing.join(" or ")}. Please fill it in.`;
@@ -372,14 +372,14 @@
         .forEach(([k, v]) => list.append(el("div", {}, el("dt", { textContent: k }), el("dd", { textContent: v || "Not found" }))));
       entry.replaceChildren(
         el("p", { className: "amount", textContent: r.amount === null ? "₹ ?" : money(r.amount) }),
-        el("p", { className: "status" + (text && status !== "Ready to save." ? " ask" : ""), textContent: status }), list);
+        el("p", { className: "status" + (text && status !== "All clear, ready to save." ? " ask" : ""), textContent: status }), list);
     }
-    SAMPLES.forEach(([name, text]) => {
-      const b = el("button", { type: "button", textContent: name });
+    SAMPLES.forEach(([name, result, text]) => {
+      const b = el("button", { type: "button" }, el("strong", { textContent: name }), el("span", { textContent: result }));
       b.addEventListener("click", () => { box.value = text; read(); });
       chips.append(b);
     });
-    box.value = SAMPLES[0][1];
+    box.value = SAMPLES[0][2];
     box.addEventListener("input", read);
     read();
   })();

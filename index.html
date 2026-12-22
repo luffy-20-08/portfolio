@@ -151,17 +151,21 @@
         <header class="lab-head">
           <h2>Read a payment, and know when to ask</h2>
           <div>
-            <p>Wallet is my income and expense tracker for web and Android. Share a UPI screenshot and it fills in the entry for you. If the text is ambiguous it asks, because a wrong amount is worse than a blank one. Edit the message to test it.</p>
+            <p>Wallet is my income and expense tracker for web and Android. Share a UPI payment screenshot and it fills in the expense for you. If something is unclear it asks, because a wrong amount is worse than a blank one.</p>
             <p class="links"><a href="https://wallet-ochre-tau.vercel.app" target="_blank" rel="noopener">Open Wallet</a> <a href="https://github.com/luffy-20-08/wallet" target="_blank" rel="noopener">Wallet source</a></p>
           </div>
         </header>
         <div class="wallet-grid">
           <div>
-            <div class="chips" id="samples" role="group" aria-label="Sample messages"></div>
-            <label for="message">Payment text</label>
+            <h3 id="samples-title">1. Choose a payment message</h3>
+            <div class="samples" id="samples" role="group" aria-labelledby="samples-title"></div>
+            <label for="message">The message Wallet reads (you can edit it)</label>
             <textarea id="message" rows="9" spellcheck="false"></textarea>
           </div>
-          <div class="entry" id="entry" aria-live="polite"></div>
+          <div>
+            <h3>2. See what Wallet fills in</h3>
+            <div class="entry" id="entry" aria-live="polite"></div>
+          </div>
         </div>
         <p class="note">This runs the same parser file the app ships. Sample payments are made up, and nothing you type leaves your browser. On Android, ML Kit reads the screenshot first. The app also has JWT sessions, recurring payments and PDF, Excel and CSV export, on Express and MongoDB.</p>
       </section>
