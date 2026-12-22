@@ -152,7 +152,7 @@
           <h2>Read a payment, and know when to ask</h2>
           <div>
             <p>Wallet is my income and expense tracker for web and Android. Share a UPI payment screenshot and it fills in the expense for you. If something is unclear it asks, because a wrong amount is worse than a blank one.</p>
-            <p class="links"><a href="https://wallet-ochre-tau.vercel.app" target="_blank" rel="noopener">Open Wallet</a> <a href="https://github.com/luffy-20-08/wallet" target="_blank" rel="noopener">Wallet source</a></p>
+            <p class="links"><a href="https://wallet-ochre-tau.vercel.app" target="_blank" rel="noopener">Open Wallet</a> <a href="#wallet-android">Get the Android app</a> <a href="https://github.com/luffy-20-08/wallet" target="_blank" rel="noopener">Wallet source</a></p>
           </div>
         </header>
         <div class="wallet-grid">
@@ -168,6 +168,19 @@
           </div>
         </div>
         <p class="note">This runs the same parser file the app ships. Sample payments are made up, and nothing you type leaves your browser. On Android, ML Kit reads the screenshot first. The app also has JWT sessions, recurring payments and PDF, Excel and CSV export, on Express and MongoDB.</p>
+        <div class="apk" id="wallet-android">
+          <div>
+            <h3>Get Wallet on your Android phone</h3>
+            <p>Install the app to share a payment screenshot straight from your gallery and have the expense filled in for you.</p>
+            <a class="btn solid" href="https://wallet-download.vercel.app/" target="_blank" rel="noopener">Get the Android APK</a>
+            <p class="apk-meta">Android 7.0 or newer, about 22 MB. The download page lists the current version and its SHA-256 checksum.</p>
+          </div>
+          <ol>
+            <li><strong>Download the APK</strong> from the download page on your phone.</li>
+            <li><strong>Allow the install.</strong> If Android asks, turn on “Allow from this source” for your browser or file manager.</li>
+            <li><strong>Tap Install,</strong> then open Wallet from your home screen.</li>
+          </ol>
+        </div>
       </section>
     </div>
 
@@ -223,7 +236,7 @@
     <h3>AutoShorts AI (Python, FastAPI, Next.js, faster-whisper, FFmpeg)</h3>
     <p>Turns 16:9 streams and long videos into captioned 9:16 shorts. Scores moments by audio energy, hook phrases and speaking pace, with optional LLM ranking. 15 layouts and 15 caption styles.</p>
     <h3>Wallet (Express, MongoDB, JWT, Capacitor, ML Kit)</h3>
-    <p>Income and expense tracker for web and Android. Reads UPI payment screenshots into entries and asks for confirmation when unsure. PDF, Excel and CSV export. Live at wallet-ochre-tau.vercel.app.</p>
+    <p>Income and expense tracker for web and Android. Reads UPI payment screenshots into entries and asks for confirmation when unsure. PDF, Excel and CSV export. Live at wallet-ochre-tau.vercel.app. Android APK at wallet-download.vercel.app.</p>
     <h3>Machine maintenance (Python, scikit-learn, Weights &amp; Biases)</h3>
     <p>300-tree random forest on the AI4I 2020 dataset. Catches 50 of 68 failures in 2,000 test readings, with 23 false alarms.</p>
     <h2>Education</h2>
