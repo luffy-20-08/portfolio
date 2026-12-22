@@ -2,7 +2,7 @@
   color-scheme: dark;
   --bg: #071630; --raised: #0e2548; --ink: #f1f6fe; --soft: #b0c3de; --line: #274468;
   --accent: #52d3f0; --on-accent: #04152c; --cobalt: #0b3da8; --deep: #04102a; --warn: #ffb4a4;
-  --pad: max(5vw, 18px); --ease: cubic-bezier(.2, .8, .2, 1);
+  --pad: max(5vw, 18px); --bar: 69px; --tabs: 54px; --ease: cubic-bezier(.2, .8, .2, 1);
 }
 [data-theme="light"] {
   color-scheme: light;
@@ -10,7 +10,7 @@
   --accent: #0b4fc4; --on-accent: #fff; --cobalt: #0b46c2; --deep: #06193a; --warn: #b3261e;
 }
 * { box-sizing: border-box; min-width: 0; }
-html { scroll-behavior: smooth; scroll-padding-top: 68px; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--bar); }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.6 Archivo, "Segoe UI", system-ui, sans-serif; overflow-x: clip; }
 h1, h2, h3, p, dl, dd, ol { margin: 0; padding: 0; }
 p, dd { text-wrap: pretty; }
@@ -78,8 +78,30 @@ h1 span { display: block; }
 .glance dt { font-size: .93rem; color: #d3e2ff; }
 .glance dd { font-weight: 700; line-height: 1.35; }
 
-/* Projects */
+/* Projects: a list of all three, then tabs that stay in view while you are inside them */
+.projects { padding: clamp(56px, 7vw, 96px) var(--pad); }
+.projects ol { list-style: none; margin-top: clamp(24px, 3vw, 40px); border-bottom: 1px solid var(--line); }
+.projects li a { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 4px 4vw; align-items: baseline; padding: 22px 0; border-top: 1px solid var(--line); text-decoration: none; }
+.projects li a::after { content: "↓"; content: "↓" / ""; color: var(--accent); font-size: 1.4rem; font-weight: 700; line-height: 1; }
+.projects li strong { font-size: clamp(1.35rem, 2.4vw, 2rem); font-weight: 750; font-stretch: 112%; line-height: 1.15; }
+.projects li span { color: var(--soft); }
+.projects li a:hover strong { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 3px; }
+.tabs { position: sticky; top: calc(var(--bar) - 1px); z-index: 10; display: flex; gap: clamp(14px, 3vw, 36px); height: var(--tabs); padding-inline: var(--pad); background: var(--raised); border-block: 1px solid var(--line); }
+.tabs a { display: flex; align-items: center; color: var(--soft); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.tabs a:hover { color: var(--ink); }
+.tabs a[aria-current] { color: var(--ink); box-shadow: inset 0 -4px 0 var(--accent); }
+.lab { scroll-margin-top: calc(var(--tabs) - 2px); }
+.lab :is(a, button, input, select, textarea), .apk { scroll-margin-top: calc(var(--tabs) + 12px); }
+.step { margin-bottom: 10px; color: var(--soft); font-weight: 650; }
+.lab-head h2 { font-size: clamp(2.3rem, 4.8vw, 4.2rem); }
+.tagline { margin-top: 14px; font-size: clamp(1.2rem, 2vw, 1.6rem); font-weight: 600; line-height: 1.25; }
+.next { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin-top: clamp(48px, 6vw, 80px); padding-top: 24px; border-top: 3px solid currentColor; text-decoration: none; }
+.next span { color: var(--soft); }
+.next strong { font-size: 1.35rem; }
+.next strong::after { content: " ↓"; content: " ↓" / ""; color: var(--accent); }
+.next:hover strong { text-decoration: underline; text-decoration-thickness: 2px; }
 .lab, .background, .tools { padding: clamp(64px, 9vw, 128px) var(--pad); }
+.lab { padding-bottom: clamp(40px, 5vw, 64px); }
 .lab-head { display: grid; grid-template-columns: 1.05fr 1fr; gap: 24px 6vw; align-items: end; margin-bottom: clamp(32px, 5vw, 60px); }
 .lab-head p { max-width: 36em; }
 .links { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 12px; font-weight: 650; }
@@ -176,7 +198,10 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding: 22px
 }
 @media (max-width: 620px) {
   body { font-size: 16px; }
-  html { scroll-padding-top: 116px; }
+  :root { --bar: 94px; --tabs: 48px; }
+  .tabs { justify-content: space-between; gap: 10px; font-size: .92rem; }
+  .projects li a { grid-template-columns: 1fr auto; }
+  .projects li span { grid-row: 2; }
   .bar { flex-wrap: wrap; gap: 0 12px; padding-top: 4px; }
   .bar nav { order: 3; width: 100%; justify-content: space-between; }
   .bar nav a { padding-block: 10px; font-size: .95rem; }

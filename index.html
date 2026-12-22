@@ -50,7 +50,7 @@
       <div class="hero-copy">
         <p class="open">Open to an internship or job</p>
         <h1><span>Himanshu</span> <span>Prafull</span> <span>Shinde</span></h1>
-        <p class="lead">I’m a third-year Computer Science diploma student who interned in AI and machine learning at DRDO, Pune. I build software that watches, predicts and reads. You can run three of my projects on this page.</p>
+        <p class="lead">I’m a third-year Computer Science diploma student who interned in AI and machine learning at DRDO, Pune. I build software that watches, predicts and reads. Three of my projects run right on this page: <a href="#clips">AutoShorts AI</a>, <a href="#machine">Machine maintenance</a> and <a href="#wallet">Wallet</a>.</p>
         <div class="actions">
           <a class="btn solid" href="#work">Try the projects</a>
           <button class="btn" type="button" data-copy>Copy email</button>
@@ -84,10 +84,29 @@
     </dl>
 
     <div id="work">
+      <section class="projects" aria-labelledby="projects-title">
+        <h2 id="projects-title">Projects</h2>
+        <ol>
+          <li><a href="#clips"><strong>AutoShorts AI</strong> <span>Finds the best moments in a long stream and turns them into captioned shorts.</span></a></li>
+          <li><a href="#machine"><strong>Machine maintenance</strong> <span>Predicts equipment failure from sensor readings with 300 decision trees.</span></a></li>
+          <li><a href="#wallet"><strong>Wallet</strong> <span>Tracks income and expenses, and reads UPI payment screenshots for you.</span></a></li>
+        </ol>
+      </section>
+
+      <nav class="tabs" aria-label="Projects">
+        <a href="#clips">AutoShorts AI</a>
+        <a href="#machine">Machine maintenance</a>
+        <a href="#wallet">Wallet</a>
+      </nav>
+
       <!-- 1. AutoShorts AI -->
       <section class="lab" id="clips">
         <header class="lab-head">
-          <h2>Find the moment worth clipping</h2>
+          <div>
+            <p class="step">Project 1 of 3</p>
+            <h2>AutoShorts AI</h2>
+            <p class="tagline">Find the moment worth clipping</p>
+          </div>
           <div>
             <p>AutoShorts AI turns long 16:9 streams into vertical shorts with animated captions. Its first job is deciding which seconds matter. Change what it listens for and watch the picks move.</p>
             <p class="links"><a href="https://github.com/luffy-20-08/clipping" target="_blank" rel="noopener">AutoShorts AI source</a></p>
@@ -117,12 +136,17 @@
           <div class="clip-out" id="clip-out" aria-live="polite"></div>
         </div>
         <p class="note">This is a JavaScript port of the project’s local scoring rule, run on a sample stream I wrote. The full pipeline adds Whisper transcription, optional ranking with Ollama or Gemini, face tracking and FFmpeg rendering, with 15 layouts and 15 caption styles behind a FastAPI and Next.js app.</p>
+        <a class="next" href="#machine"><span>Next project</span> <strong>Machine maintenance</strong></a>
       </section>
 
       <!-- 2. Predictive maintenance -->
       <section class="lab machine" id="machine">
         <header class="lab-head">
-          <h2>Push a machine until it breaks</h2>
+          <div>
+            <p class="step">Project 2 of 3</p>
+            <h2>Machine maintenance</h2>
+            <p class="tagline">Push a machine until it breaks</p>
+          </div>
           <div>
             <p>I trained 300 decision trees to predict equipment failure from sensor readings. All 300 are loaded here. Each dot is one tree, and it fills in when that tree expects a failure.</p>
             <p class="links"><a href="https://github.com/luffy-20-08/machine_mantainance" target="_blank" rel="noopener">Machine maintenance source</a></p>
@@ -147,12 +171,17 @@
           <p>Accuracy is 98.0%, but that number flatters the model. Failures are rare, so always answering “no failure” would score 96.6%. Failures caught is the number to improve next.</p>
         </div>
         <p class="note">Data: AI4I 2020 Predictive Maintenance Dataset, UCI Machine Learning Repository (synthetic, 10,000 rows).</p>
+        <a class="next" href="#wallet"><span>Next project</span> <strong>Wallet</strong></a>
       </section>
 
       <!-- 3. Wallet -->
       <section class="lab" id="wallet">
         <header class="lab-head">
-          <h2>Read a payment, and know when to ask</h2>
+          <div>
+            <p class="step">Project 3 of 3</p>
+            <h2>Wallet</h2>
+            <p class="tagline">Read a payment, and know when to ask</p>
+          </div>
           <div>
             <p>Wallet is my income and expense tracker for web and Android. Share a UPI payment screenshot and it fills in the expense for you. If something is unclear it asks, because a wrong amount is worse than a blank one.</p>
             <p class="links"><a href="https://wallet-ochre-tau.vercel.app" target="_blank" rel="noopener">Open Wallet</a> <a href="#wallet-android">Get the Android app</a> <a href="https://github.com/luffy-20-08/wallet" target="_blank" rel="noopener">Wallet source</a></p>
@@ -184,6 +213,7 @@
             <li><strong>Tap Install,</strong> then open Wallet from your home screen.</li>
           </ol>
         </div>
+        <a class="next" href="#background"><span>That’s the last project. Next</span> <strong>Background</strong></a>
       </section>
     </div>
 

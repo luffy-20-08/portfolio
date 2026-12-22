@@ -103,11 +103,15 @@
     catch (e) { warn("This browser can’t print. Open the page in Chrome, Edge or Safari to save the CV."); }
   });
 
-  const navLinks = $$(".bar nav a");
-  const spy = new IntersectionObserver((entries) => entries.forEach((e) => {
-    if (e.isIntersecting) navLinks.forEach((a) => a.hash === "#" + e.target.id ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
-  }), { rootMargin: "-40% 0px -55% 0px" });
-  ["hero", "work", "background", "tools", "contact"].forEach((id) => spy.observe(document.getElementById(id)));
+  // Marks the link for whichever section is on screen
+  const spyOn = (links, ids) => {
+    const spy = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting) links.forEach((a) => a.hash === "#" + e.target.id ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
+    }), { rootMargin: "-40% 0px -55% 0px" });
+    ids.forEach((id) => spy.observe(document.getElementById(id)));
+  };
+  spyOn($$(".bar nav a"), ["hero", "work", "background", "tools", "contact"]);
+  spyOn($$(".tabs a"), ["clips", "machine", "wallet"]);
 
   /* ---------- Hero: scene, travelling crop, captions ---------- */
   function hero() {
