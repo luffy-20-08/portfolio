@@ -20,6 +20,62 @@
   }
   const redraws = [];
 
+  /* ---------- Error messages ---------- */
+  let toastTimer;
+  function toast(text, ms = 2600) {
+    const box = $("#toast");
+    box.textContent = text;
+    box.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => box.classList.remove("show"), ms);
+  }
+  const warn = (text) => toast(text, 7000);
+  // Only this page's own failures: browser extensions and harmless resize notices are left out
+  addEventListener("error", (e) => {
+    if (e.error && e.filename.startsWith(location.origin)) warn("Something on this page stopped working. Refresh the page to try again.");
+  });
+  // Show a problem where the result would have been, with a retry button if trying again can help
+  function fault(box, text, retry) {
+    box.replaceChildren(el("span", { className: "fault", textContent: text }));
+    if (!retry) return;
+    const b = el("button", { className: "btn", type: "button", textContent: "Try again" });
+    b.addEventListener("click", () => { box.textContent = "Loading…"; retry(); });
+    box.append(b);
+  }
+  const loadScript = (src) => new Promise((done, failed) => {
+    const s = el("script", { src });
+    s.onload = done;
+    s.onerror = () => { s.remove(); failed(new Error(src)); };
+    document.body.append(s);
+  });
+  // Run one demo. If its file is missing, or it crashes, say so in its own box and leave the rest of the page working
+  async function start({ name, box, form, src, ready, run }) {
+    const lock = (on) => form.forEach((f) => { f.disabled = on; });
+    if (!ready()) {
+      try { await loadScript(src); } catch (e) {}
+      if (!ready()) {
+        lock(true);
+        fault(box, navigator.onLine === false
+          ? `You’re offline, so the ${name} couldn’t load. Reconnect, then try again.`
+          : `The ${name} couldn’t load. Check your connection, then try again.`,
+        () => start({ name, box, form, src, ready, run }));
+        return;
+      }
+    }
+    lock(false);
+    try { run(); } catch (e) {
+      console.error(e);
+      lock(true);
+      fault(box, `The ${name} hit a problem and stopped. Refresh the page to start it again.`);
+    }
+  }
+  document.addEventListener("click", (e) => {
+    const link = e.target.closest('a[target="_blank"]');
+    if (!link || navigator.onLine !== false) return;
+    e.preventDefault();
+    warn("You’re offline, so that link can’t open. Reconnect, then try again.");
+  });
+
   /* ---------- Page basics ---------- */
   $("#year").textContent = new Date().getFullYear();
   const themeBtn = $("#theme");
@@ -32,24 +88,20 @@
   themeBtn.addEventListener("click", () => {
     const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
     document.documentElement.dataset.theme = next;
-    try { localStorage.setItem("portfolio-theme", next); } catch (e) {}
+    try { localStorage.setItem("portfolio-theme", next); }
+    catch (e) { warn("Theme changed, but your browser blocked saving it. It will reset next time."); }
     labelTheme();
     redraws.forEach((draw) => draw());
   });
 
-  let toastTimer;
-  function toast(text) {
-    const box = $("#toast");
-    box.textContent = text;
-    box.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => box.classList.remove("show"), 2600);
-  }
   $$("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(EMAIL); toast("Email copied"); }
-    catch (e) { toast(EMAIL); }
+    catch (e) { warn(`Couldn’t copy the email. Here it is: ${EMAIL}`); }
   }));
-  $("#print").addEventListener("click", () => window.print());
+  $("#print").addEventListener("click", () => {
+    try { window.print(); }
+    catch (e) { warn("This browser can’t print. Open the page in Chrome, Edge or Safari to save the CV."); }
+  });
 
   const navLinks = $$(".bar nav a");
   const spy = new IntersectionObserver((entries) => entries.forEach((e) => {
@@ -58,7 +110,7 @@
   ["hero", "work", "background", "tools", "contact"].forEach((id) => spy.observe(document.getElementById(id)));
 
   /* ---------- Hero: scene, travelling crop, captions ---------- */
-  (function hero() {
+  function hero() {
     const box = $("#hero"), stage = $("#stage"), crop = $("#crop"), caption = $("#caption"), pan = $("#pan"), play = $("#play");
     const lit = document.createElement("canvas");
     const LIT = { sky: ["#0f56cf", "#58bdf0", "#fff0c4"], sun: "#fffbe8", far: ["#7db9ee", "#4a92e2", "#2266cb"], bars: ["#0f469f", "#062763"] };
@@ -170,10 +222,14 @@
     resize.observe(box);
     redraws.push(layout);
     showLine(); layout(); setPlaying(playing);
-  })();
+  }
+  try { hero(); } catch (e) {
+    console.error(e);
+    fault($("#stage"), "The animation couldn’t start in this browser. The projects below don’t depend on it.");
+  }
 
   /* ---------- 1. Clip finder ---------- */
-  (function clips() {
+  function clips() {
     const { find, energy, DURATION } = window.ClipFinder;
     const form = $("#clip-form"), wave = $("#wave"), picks = $("#picks"), out = $("#clip-out");
     const time = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
@@ -219,8 +275,8 @@
       ["audio", "hook", "density"].forEach((k) => { $(`output[for="w-${k}"]`).textContent = sum ? Math.round((v[k] / sum) * 100) + "%" : "0%"; });
       $('output[for="w-length"]').textContent = v.length + " s";
       $('output[for="w-count"]').textContent = v.count;
-      result = find(v);
-      chosen = Math.min(chosen, result.picked.length - 1);
+      result = sum ? find(v) : { picked: [] };
+      chosen = Math.max(0, Math.min(chosen, result.picked.length - 1));
       while (picks.children.length > result.picked.length) picks.lastChild.remove();
       result.picked.forEach((c, i) => {
         let b = picks.children[i];
@@ -229,7 +285,9 @@
         b.style.left = (c.start / DURATION) * 100 + "%";
         b.style.width = ((c.end - c.start) / DURATION) * 100 + "%";
       });
-      draw(); detail();
+      draw();
+      if (sum) detail();
+      else fault(out, "Nothing to score: all three signals are at 0%. Raise loud reactions, hook phrases or talking pace.");
     }
     form.addEventListener("input", update);
     form.addEventListener("submit", (e) => e.preventDefault());
@@ -238,7 +296,8 @@
     update();
     resize.observe(wave);
     redraws.push(draw);
-  })();
+  }
+  start({ name: "clip finder", box: $("#clip-out"), form: [...$("#clip-form").elements], src: "lab/clips.js", ready: () => window.ClipFinder, run: clips });
 
   /* ---------- 2. Random forest ---------- */
   (function machine() {
@@ -338,17 +397,17 @@
     const load = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       load.disconnect();
-      const s = el("script", { src: "lab/forest.js" });
-      s.onload = () => { model = decode(window.FOREST); delete window.FOREST; render(); resize.observe($("#trees")); };
-      s.onerror = () => { verdict.textContent = "The model didn’t load. Refresh the page to try again."; };
-      document.body.append(s);
+      start({
+        name: "300-tree model", box: verdict, form: [...form.elements], src: "lab/forest.js", ready: () => window.FOREST,
+        run() { model = decode(window.FOREST); delete window.FOREST; render(); resize.observe($("#trees")); }
+      });
     }, { rootMargin: "900px" });
     const resize = new ResizeObserver(render);
     load.observe($("#machine"));
   })();
 
   /* ---------- 3. Payment reader ---------- */
-  (function wallet() {
+  function wallet() {
     const SAMPLES = [
       ["A normal payment", "Every detail gets filled in", "Payment Successful\n₹1,240.00\nPaid to\nSharma Kirana Store\n21 Dec 2026, 07:42 PM\nUTR: 635512345678\nDebited from A/c XX4321\nPhonePe"],
       ["A Swiggy order", "It works out the category: Food", "Google Pay\n₹349\nPaid to\nSwiggy\n19 Dec 2026, 9:15 PM\nUPI transaction ID\n635498761234"],
@@ -357,22 +416,39 @@
     ];
     const box = $("#message"), entry = $("#entry"), chips = $("#samples");
     const money = (n) => "₹" + n.toLocaleString("en-IN", { minimumFractionDigits: n % 1 ? 2 : 0 });
+    // Something written like a date, for when the parser turns it down
+    const DATE = /\b(?:\d{1,4}[/.-]\d{1,2}[/.-]\d{2,4}|\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*,?\s+\d{2,4}|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2},?\s+\d{2,4})\b/i;
+    // One message for each thing that needs fixing
+    function problems(text, r) {
+      const found = [], rivals = [...new Set(r.diagnostic.amountCandidates.map((c) => c.amount))];
+      if (r.amount === null) found.push(rivals.length > 1 ? `Which amount is right, ${rivals.slice(0, 3).map(money).join(" or ")}?`
+        : rivals.length ? `Not sure ${money(rivals[0])} is the amount. Please check it.`
+        : "Couldn’t find an amount. Please fill it in.");
+      const date = text.match(DATE);
+      if (r.date === null) found.push(date ? `${date[0]} isn’t a valid date. Please correct it.` : "Couldn’t find a date. Please fill it in.");
+      if (!r.merchant) found.push("Couldn’t find who was paid. Please fill it in.");
+      return found;
+    }
     function read() {
-      const text = box.value.trim(), r = window.PaymentParser.parsePaymentText(text);
+      const text = box.value.trim();
+      let r;
+      try { r = window.PaymentParser.parsePaymentText(text); } catch (e) {
+        console.error(e);
+        fault(entry, "Wallet couldn’t read this message. Edit it, or choose one of the samples.");
+        return;
+      }
       [...chips.children].forEach((b, i) => b.setAttribute("aria-pressed", SAMPLES[i][2] === box.value));
-      const missing = [r.amount === null && "amount", r.date === null && "date"].filter(Boolean);
-      const rivals = [...new Set(r.diagnostic.amountCandidates.map((c) => c.amount))];
-      let status = "All clear, ready to save.";
-      if (!text) status = "Paste a payment message to start.";
-      else if (r.amount === null && rivals.length > 1) status = `Which amount is right, ${rivals.slice(0, 3).map(money).join(" or ")}?`;
-      else if (missing.length) status = `Couldn’t find a valid ${missing.join(" or ")}. Please fill it in.`;
+      const asks = text ? problems(text, r) : [];
+      const status = el("div", { className: "status" + (asks.length ? " ask" : "") });
+      (asks.length ? asks : [text ? "All clear, ready to save." : "Paste a payment message to start."])
+        .forEach((line) => status.append(el("p", { textContent: line })));
       const list = el("dl");
       [["Paid to", r.merchant], ["Category", r.merchant || r.amount ? r.category : ""], ["Date", r.date && new Date(r.date + "T00:00").toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })],
         ["Time", r.time], ["Reference", r.referenceId], ["Paid with", text ? r.paymentMethod : ""]]
         .forEach(([k, v]) => list.append(el("div", {}, el("dt", { textContent: k }), el("dd", { textContent: v || "Not found" }))));
       entry.replaceChildren(
         el("p", { className: "amount", textContent: r.amount === null ? "₹ ?" : money(r.amount) }),
-        el("p", { className: "status" + (text && status !== "All clear, ready to save." ? " ask" : ""), textContent: status }), list);
+        status, list);
     }
     SAMPLES.forEach(([name, result, text]) => {
       const b = el("button", { type: "button" }, el("strong", { textContent: name }), el("span", { textContent: result }));
@@ -382,7 +458,8 @@
     box.value = SAMPLES[0][2];
     box.addEventListener("input", read);
     read();
-  })();
+  }
+  start({ name: "payment reader", box: $("#entry"), form: [$("#message")], src: "lab/payment-parser.js", ready: () => window.PaymentParser, run: wallet });
 
   if (document.fonts) document.fonts.ready.then(() => redraws.forEach((draw) => draw()));
 })();

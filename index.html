@@ -41,6 +41,9 @@
     </button>
   </header>
 
+  <noscript><p class="notice">JavaScript is turned off, so the three project demos can’t run. Turn it on and refresh to try them.</p></noscript>
+  <p class="notice" id="app-failed" role="alert" hidden>The project demos couldn’t load. Check your connection, then refresh the page.</p>
+
   <main id="main">
     <section class="hero" id="hero" aria-label="Introduction">
       <canvas id="scene" aria-hidden="true"></canvas>
@@ -250,6 +253,6 @@
 
   <script src="lab/clips.js" defer></script>
   <script src="lab/payment-parser.js" defer></script>
-  <script src="app.js" defer></script>
+  <script src="app.js" defer onerror="document.getElementById('app-failed').hidden = false"></script>
 </body>
 </html>

@@ -114,7 +114,7 @@ select, textarea { width: 100%; font: inherit; color: inherit; background: var(-
 .clip-out blockquote { margin: 0; max-width: 60ch; }
 .clip-out mark { background: #ffe600; color: #06193a; padding: 0 .15em; border-radius: 2px; }
 
-.machine { background: var(--cobalt); color: #fff; --soft: #d3e2ff; --line: #6f97ea; --raised: #08318a; --accent: #fff; --ink: #fff; --bg: #0b3da8; --track: #6f97ea; --thumb: #fff; }
+.machine { background: var(--cobalt); color: #fff; --warn: #ffd2c7; --soft: #d3e2ff; --line: #6f97ea; --raised: #08318a; --accent: #fff; --ink: #fff; --bg: #0b3da8; --track: #6f97ea; --thumb: #fff; }
 .machine-grid { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 6vw; }
 .machine select { margin: 6px 0 18px; }
 .verdict { min-height: 2.3em; margin-bottom: 20px; font-size: clamp(1.4rem, 2.5vw, 2.1rem); font-weight: 750; font-stretch: 112%; line-height: 1.15; text-wrap: balance; }
@@ -159,8 +159,12 @@ textarea { margin-top: 6px; resize: vertical; line-height: 1.5; }
 .contact { padding: clamp(64px, 9vw, 120px) var(--pad); background: var(--deep); color: #fff; --ink: #fff; --bg: #04102a; --accent: #52d3f0; --on-accent: #04152c; }
 .mail { display: inline-block; margin: 26px 0 34px; font-size: clamp(1.15rem, 4.6vw, 3.2rem); font-weight: 600; line-height: 1.2; color: var(--accent); }
 footer { display: flex; justify-content: space-between; gap: 20px; padding: 22px var(--pad); background: #04102a; color: #b0c3de; border-top: 1px solid #1c3557; }
-.toast { position: fixed; z-index: 40; left: 50%; bottom: 24px; padding: 12px 20px; border-radius: 8px; background: var(--ink); color: var(--bg); font-weight: 600; translate: -50% 90px; visibility: hidden; transition: translate .3s var(--ease), visibility .3s; }
+.toast { position: fixed; z-index: 40; left: 50%; bottom: 24px; width: max-content; max-width: calc(100vw - 36px); overflow-wrap: anywhere; padding: 12px 20px; border-radius: 8px; background: var(--ink); color: var(--bg); font-weight: 600; translate: -50% 90px; visibility: hidden; transition: translate .3s var(--ease), visibility .3s; }
 .toast.show { translate: -50% 0; visibility: visible; }
+.notice { padding: 14px var(--pad); background: var(--raised); color: var(--warn); font-weight: 600; }
+.fault { display: block; color: var(--warn); font-weight: 650; }
+.fault + .btn { margin-top: 16px; font-size: 1rem; }
+:disabled { opacity: .5; cursor: not-allowed; }
 .cv { display: none; }
 
 @media (max-width: 900px) {
