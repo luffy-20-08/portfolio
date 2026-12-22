@@ -3,7 +3,7 @@
   const $ = (s, root = document) => root.querySelector(s);
   const $$ = (s, root = document) => [...root.querySelectorAll(s)];
   const still = matchMedia("(prefers-reduced-motion: reduce)");
-  const EMAIL = "shindehimanshu@gmail.com";
+  const EMAIL = "shindehimanshu26@gmail.com";
   const el = (tag, props = {}, ...kids) => {
     const node = Object.assign(document.createElement(tag), props);
     node.append(...kids);
