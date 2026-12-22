@@ -1,598 +1,388 @@
 (function () {
-  const data = window.PORTFOLIO_DATA;
-  if (!data) return;
-
-  const prefersReducedMotion =
-    typeof window.matchMedia === "function" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  let revealObserver = null;
-
-  function observeReveals(root = document) {
-    const els = root.querySelectorAll(".reveal:not(.is-visible)");
-    if (!els.length) return;
-
-    if (prefersReducedMotion || !("IntersectionObserver" in window)) {
-      els.forEach((el) => el.classList.add("is-visible"));
-      return;
-    }
-
-    if (!revealObserver) {
-      revealObserver = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add("is-visible");
-              revealObserver.unobserve(entry.target);
-            }
-          });
-        },
-        { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }
-      );
-    }
-
-    els.forEach((el) => revealObserver.observe(el));
+  "use strict";
+  const $ = (s, root = document) => root.querySelector(s);
+  const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const EMAIL = "shindehimanshu@gmail.com";
+  const el = (tag, props = {}, ...kids) => {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...kids);
+    return node;
+  };
+  const cssVar = (name, node = document.documentElement) => getComputedStyle(node).getPropertyValue(name).trim();
+  // Size a canvas to its box and return a context in CSS pixels
+  function fit(canvas) {
+    const r = Math.min(devicePixelRatio || 1, 2), w = canvas.clientWidth, h = canvas.clientHeight;
+    canvas.width = Math.round(w * r); canvas.height = Math.round(h * r);
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(r, 0, 0, r, 0, 0);
+    return [ctx, w, h];
   }
+  const redraws = [];
 
-  function animateNumericValue(el, rawValue) {
-    if (prefersReducedMotion || !/^\d+$/.test(String(rawValue).trim())) return;
-    const target = Number(rawValue);
-    if (target <= 0) return;
+  /* ---------- Page basics ---------- */
+  $("#year").textContent = new Date().getFullYear();
+  const themeBtn = $("#theme");
+  const labelTheme = () => {
+    const light = document.documentElement.dataset.theme === "light";
+    themeBtn.setAttribute("aria-label", `Switch to ${light ? "dark" : "light"} theme`);
+    $('meta[name="theme-color"]').content = light ? "#ffffff" : "#071630";
+  };
+  labelTheme();
+  themeBtn.addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("portfolio-theme", next); } catch (e) {}
+    labelTheme();
+    redraws.forEach((draw) => draw());
+  });
 
-    const duration = 680;
-    const start = performance.now();
-    el.textContent = "0";
-
-    function tick(now) {
-      const progress = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      el.textContent = String(Math.round(target * eased));
-      if (progress < 1) requestAnimationFrame(tick);
-    }
-
-    requestAnimationFrame(tick);
+  let toastTimer;
+  function toast(text) {
+    const box = $("#toast");
+    box.textContent = text;
+    box.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => box.classList.remove("show"), 2600);
   }
+  $$("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(EMAIL); toast("Email copied"); }
+    catch (e) { toast(EMAIL); }
+  }));
+  $("#print").addEventListener("click", () => window.print());
 
-  function createEl(tag, className, text) {
-    const el = document.createElement(tag);
-    if (className) el.className = className;
-    if (text !== undefined && text !== null) el.textContent = text;
-    return el;
-  }
+  const navLinks = $$(".bar nav a");
+  const spy = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (e.isIntersecting) navLinks.forEach((a) => a.hash === "#" + e.target.id ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
+  }), { rootMargin: "-40% 0px -55% 0px" });
+  ["hero", "work", "background", "tools", "contact"].forEach((id) => spy.observe(document.getElementById(id)));
 
-  function hydrateProfile() {
-    const { profile } = data;
-    document.title = `${profile.name} — Portfolio`;
-
-    const textMap = {
-      "brand-initials": profile.initials,
-      "brand-name": profile.name,
-      "profile-badge": profile.badge,
-      "profile-name": profile.name,
-      "profile-role": profile.role,
-      "profile-tagline": profile.tagline,
-      "profile-location": profile.location,
-      "footer-name": profile.name,
-      "current-year": String(new Date().getFullYear()),
+  /* ---------- Hero: scene, travelling crop, captions ---------- */
+  (function hero() {
+    const box = $("#hero"), stage = $("#stage"), crop = $("#crop"), caption = $("#caption"), pan = $("#pan"), play = $("#play");
+    const lit = document.createElement("canvas");
+    const LIT = { sky: ["#0f56cf", "#58bdf0", "#fff0c4"], sun: "#fffbe8", far: ["#7db9ee", "#4a92e2", "#2266cb"], bars: ["#0f469f", "#062763"] };
+    const DIM = {
+      dark: { sky: ["#071630", "#0a1f42", "#10305e"], sun: "#1a4077", far: ["#0e2a54", "#0c2549", "#0a2040"], bars: ["#081a37", "#05122a"] },
+      light: { sky: ["#ffffff", "#f2f7ff", "#e3eefd"], sun: "#ffffff", far: ["#dce9fb", "#d2e2f9", "#c6daf6"], bars: ["#b9d1f3", "#a9c6ee"] }
     };
+    const ridge = (x, i) => {
+      const a = i * 2.7 + 1;
+      return .5 + .24 * Math.sin(x * 3.1 + a * 1.9) + .15 * Math.sin(x * 7.3 + a * 3.1) + .08 * Math.sin(x * 17 + a) + .04 * Math.sin(x * 41 + a * 5);
+    };
+    // The scene starts at y = t, so on phones it sits behind the crop and not the text
+    function paint(ctx, w, full, p, t, sunX) {
+      const h = full - t, sky = ctx.createLinearGradient(0, t, 0, t + h * .8);
+      p.sky.forEach((c, i) => sky.addColorStop(i / 2, c));
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, w, full);
+      ctx.fillStyle = p.sun; ctx.beginPath(); ctx.arc(sunX, t + h * .34, Math.min(w, h) * .12, 0, 7); ctx.fill();
+      const unit = 1 / Math.max(620, h);
+      p.far.forEach((c, i) => {
+        ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, full);
+        for (let x = 0; x <= w + 6; x += 6) ctx.lineTo(x, t + h * (.62 + i * .08) - ridge(x * unit, i) * h * .26);
+        ctx.lineTo(w + 6, full); ctx.fill();
+      });
+      p.bars.forEach((c, i) => {
+        ctx.fillStyle = c;
+        const step = 11 + i * 3;
+        for (let x = 0, n = 0; x < w; x += step, n++) {
+          const jitter = .82 + .18 * Math.sin(n * 12.9898 + i) * Math.cos(n * 4.1);
+          const top = t + h * (.95 + i * .1) - ridge(x * unit, i + 4) * h * .4 * jitter;
+          ctx.beginPath(); ctx.roundRect(x, top, step - 4, Math.max(20, full - top + 20), (step - 4) / 2); ctx.fill();
+        }
+      });
+    }
 
-    Object.entries(textMap).forEach(([id, value]) => {
-      const node = document.getElementById(id);
-      if (node) node.textContent = value;
+    let W = 0, H = 0, ox = 0, oy = 0, range = 0, x = 0, target = .55, held = false, ctxLit, cw, ch;
+    function layout() {
+      const [ctx, w, h] = fit($("#scene"));
+      W = w; H = h;
+      const a = box.getBoundingClientRect(), b = stage.getBoundingClientRect();
+      ox = b.left - a.left; oy = b.top - a.top;
+      const t = ox < w * .3 ? oy - 40 : 0, sunX = ox + stage.clientWidth * .6;
+      paint(ctx, w, h, DIM[document.documentElement.dataset.theme] || DIM.dark, t, sunX);
+      const r = Math.min(devicePixelRatio || 1, 2);
+      lit.width = w * r; lit.height = h * r;
+      const c = lit.getContext("2d"); c.setTransform(r, 0, 0, r, 0, 0);
+      paint(c, w, h, LIT, t, sunX);
+      [ctxLit, cw, ch] = fit($("#lit"));
+      range = Math.max(0, stage.clientWidth - crop.offsetWidth);
+      x = target * range; place();
+    }
+    function place() {
+      crop.style.transform = `translateX(${x}px)`;
+      const r = lit.width / W;
+      ctxLit.drawImage(lit, (ox + x) * r, oy * r, cw * r, ch * r, 0, 0, cw, ch);
+      if (document.activeElement !== pan) pan.value = range ? (x / range) * 100 : 50;
+    }
+
+    const LINES = ["Hi, I’m Himanshu", "Third-year computer science", "I interned at DRDO in Pune", "I turn long streams into shorts", "I predict machine failures", "I read payments, carefully", "Scroll down and try them"];
+    const STOPS = [.55, .1, .85, .4, 1, .2, .6];
+    let line = 0, word = 0, playing = !still.matches, visible = true, next = 0, raf = 0;
+    function showLine() {
+      caption.replaceChildren(...LINES[line].split(" ").map((w) => el("b", { textContent: w })));
+      if (!held) target = STOPS[line];
+      showWord();
+    }
+    function showWord() {
+      [...caption.children].forEach((b, i) => { b.className = i === word ? "on" : i < word ? "said" : ""; });
+    }
+    function tick(now) {
+      raf = 0;
+      if (playing && now > next) {
+        if (next) word++;
+        if (word > caption.children.length + 1) { word = 0; line = (line + 1) % LINES.length; showLine(); }
+        else if (word < caption.children.length) showWord();
+        next = now + 330;
+      }
+      const goal = target * range;
+      if (Math.abs(goal - x) > .3) { x += (goal - x) * (held ? .35 : .045); place(); }
+      run();
+    }
+    function run() {
+      const moving = Math.abs(target * range - x) > .3;
+      if (!raf && visible && (playing || moving)) raf = requestAnimationFrame(tick);
+    }
+    function setPlaying(on) {
+      playing = on;
+      play.setAttribute("aria-label", on ? "Pause captions" : "Play captions");
+      play.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="${on ? "M7 5h4v14H7zM13 5h4v14h-4z" : "M7 4l13 8-13 8z"}"/></svg>`;
+      run();
+    }
+    play.addEventListener("click", () => setPlaying(!playing));
+    $$("[data-cap]").forEach((b) => b.addEventListener("click", () => {
+      caption.dataset.style = b.dataset.cap;
+      $$("[data-cap]").forEach((o) => o.setAttribute("aria-pressed", o === b));
+    }));
+    const jump = () => { if (still.matches) { x = target * range; place(); } else run(); };
+    pan.addEventListener("input", () => { held = true; target = pan.value / 100; jump(); });
+    pan.addEventListener("change", () => { held = false; });
+    let from = null;
+    crop.addEventListener("pointerdown", (e) => { from = e.clientX - x; held = true; crop.setPointerCapture(e.pointerId); });
+    crop.addEventListener("pointermove", (e) => {
+      if (from === null || !range) return;
+      target = Math.max(0, Math.min(1, (e.clientX - from) / range)); jump();
+    });
+    ["pointerup", "pointercancel"].forEach((n) => crop.addEventListener(n, () => { from = null; held = false; }));
+    const seen = new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); });
+    seen.observe(box);
+    const resize = new ResizeObserver(layout);
+    resize.observe(box);
+    redraws.push(layout);
+    showLine(); layout(); setPlaying(playing);
+  })();
+
+  /* ---------- 1. Clip finder ---------- */
+  (function clips() {
+    const { find, energy, DURATION } = window.ClipFinder;
+    const form = $("#clip-form"), wave = $("#wave"), picks = $("#picks"), out = $("#clip-out");
+    const time = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+    let result, chosen = 0;
+    for (let i = 0; i <= 4; i++) $("#ticks").append(el("span", { textContent: time((DURATION * i) / 4) }));
+
+    function draw() {
+      const [ctx, w, h] = fit(wave);
+      ctx.fillStyle = cssVar("--raised"); ctx.fillRect(0, 0, w, h);
+      const on = cssVar("--accent"), off = cssVar("--soft"), step = w < 700 ? 5 : 7;
+      for (let x = 0; x < w; x += step) {
+        const t = (x / w) * DURATION, i = Math.floor((x / w) * energy.length);
+        const v = Math.max(...energy.slice(i, i + Math.max(1, Math.ceil((step / w) * energy.length))));
+        const inside = result.picked.some((c) => t >= c.start && t <= c.end);
+        ctx.fillStyle = inside ? on : off; ctx.globalAlpha = inside ? 1 : .45;
+        const bar = Math.max(3, v * (h - 60));
+        ctx.beginPath(); ctx.roundRect(x, h - 12 - bar, step - 2, bar, 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+    function markPhrase(text, phrase) {
+      const quote = el("blockquote"), at = phrase ? text.toLowerCase().indexOf(phrase) : -1;
+      if (at < 0) quote.append(text);
+      else quote.append(text.slice(0, at), el("mark", { textContent: text.slice(at, at + phrase.length) }), text.slice(at + phrase.length));
+      return quote;
+    }
+    function detail() {
+      const c = result.picked[chosen];
+      [...picks.children].forEach((b, i) => b.setAttribute("aria-pressed", i === chosen));
+      const bars = el("div", { className: "score" });
+      [["Loud reactions", c.audio], ["Hook phrases", c.hook], ["Talking pace", c.density]].forEach(([name, v]) => {
+        const bar = el("i"); bar.style.setProperty("--v", v * 100 + "%");
+        bars.append(el("span", { textContent: name }), bar, el("span", { textContent: Math.round(v * 100) }));
+      });
+      out.replaceChildren(
+        el("h3", { textContent: `Clip ${chosen + 1} scores ${(c.score * 10).toFixed(1)} out of 10` }),
+        el("p", { className: "reason", textContent: `${time(c.start)} to ${time(c.end)}, ${Math.round(c.covered * 100)}% speech. Picked from ${result.considered} candidate windows.` }),
+        bars, markPhrase(c.text, c.phrase));
+    }
+    function update() {
+      const v = Object.fromEntries(["audio", "hook", "density", "length", "count"].map((k) => [k, Number($("#w-" + k).value)]));
+      const sum = v.audio + v.hook + v.density;
+      ["audio", "hook", "density"].forEach((k) => { $(`output[for="w-${k}"]`).textContent = sum ? Math.round((v[k] / sum) * 100) + "%" : "0%"; });
+      $('output[for="w-length"]').textContent = v.length + " s";
+      $('output[for="w-count"]').textContent = v.count;
+      result = find(v);
+      chosen = Math.min(chosen, result.picked.length - 1);
+      while (picks.children.length > result.picked.length) picks.lastChild.remove();
+      result.picked.forEach((c, i) => {
+        let b = picks.children[i];
+        if (!b) { b = el("button", { type: "button", textContent: i + 1 }); b.addEventListener("click", () => { chosen = i; detail(); }); picks.append(b); }
+        b.setAttribute("aria-label", `Clip ${i + 1}, ${time(c.start)} to ${time(c.end)}`);
+        b.style.left = (c.start / DURATION) * 100 + "%";
+        b.style.width = ((c.end - c.start) / DURATION) * 100 + "%";
+      });
+      draw(); detail();
+    }
+    form.addEventListener("input", update);
+    form.addEventListener("submit", (e) => e.preventDefault());
+    form.addEventListener("reset", () => setTimeout(update));
+    const resize = new ResizeObserver(() => result && draw());
+    update();
+    resize.observe(wave);
+    redraws.push(draw);
+  })();
+
+  /* ---------- 2. Random forest ---------- */
+  (function machine() {
+    const SENSORS = [
+      [1, "Air temperature", 295.3, 304.5, .1, "K"], [2, "Process temperature", 305.7, 313.8, .1, "K"],
+      [3, "Rotational speed", 1168, 2886, 1, "rpm"], [4, "Torque", 3.8, 76.6, .1, "Nm"], [5, "Tool wear", 0, 253, 1, "min"]
+    ];
+    // Rows from the held-out test split
+    const PRESETS = [
+      ["Running normally", [1, 303.7, 312.4, 1513, 40.1, 135], 4],
+      ["Overheating", [1, 302.6, 310.4, 1359, 57.2, 67], 3],
+      ["Overloaded", [1, 300.8, 309.9, 1312, 65.3, 192], 4],
+      ["Spinning too fast", [1, 298.9, 310.2, 2737, 8.8, 142], 3],
+      ["A failure it missed", [2, 298.4, 308, 1416, 38.2, 198], 5]
+    ];
+    const form = $("#machine-form"), sensors = $("#sensors"), presets = $("#presets"), verdict = $("#verdict");
+    let model = null, active = 4, state = PRESETS[2][1].slice(), chosen = 2;
+
+    SENSORS.forEach(([i, name, min, max, step, unit]) => {
+      const input = el("input", { type: "range", id: "m-" + i, min, max, step });
+      input.dataset.unit = unit;
+      sensors.append(el("label", { htmlFor: "m-" + i }, name, el("output")), input);
+      input.addEventListener("input", () => { state[i] = Number(input.value); active = i; chosen = -1; render(); });
+    });
+    $("#m-0").addEventListener("change", (e) => { state[0] = Number(e.target.value); chosen = -1; render(); });
+    form.addEventListener("submit", (e) => e.preventDefault());
+    PRESETS.forEach(([name, values, focus], i) => {
+      const b = el("button", { type: "button", textContent: name });
+      b.addEventListener("click", () => { state = values.slice(); active = focus; chosen = i; render(); });
+      presets.append(b);
     });
 
-    const linkedinEl = document.getElementById("profile-linkedin");
-    const sepLinkedin = document.getElementById("sep-linkedin");
-    const githubEl = document.getElementById("profile-github");
-    const sepGithub = document.getElementById("sep-github");
-    const copyEmailBtn = document.getElementById("copy-email-btn");
-    const contactEmailEl = document.getElementById("contact-email-link");
-    const contactLinkedinEl = document.getElementById("contact-linkedin-link");
-    const contactGithubEl = document.getElementById("contact-github-link");
+    function decode(F) {
+      const bytes = Uint8Array.from(atob(F.nodes), (c) => c.charCodeAt(0)), n = bytes.length / 4;
+      return { value: new Uint16Array(bytes.buffer, 0, n), link: new Uint16Array(bytes.buffer, n * 2, n), starts: F.starts, scale: F.scale };
+    }
+    function vote(row, each) {
+      const { value, link, starts, scale } = model, q = row.map((v, i) => v * scale[i]);
+      let sum = 0;
+      for (let t = 0; t < starts.length - 1; t++) {
+        let i = starts[t], f;
+        while ((f = link[i] & 7) !== 7) i += q[f] <= value[i] + 1e-6 ? 1 : link[i] >> 3;
+        const p = value[i] / 65535;
+        sum += p;
+        if (each) each[t] = p;
+      }
+      return sum / (starts.length - 1);
+    }
+    window.machineVote = (row) => vote(row);
 
-    const githubUrl =
-      profile.github ||
-      (profile.githubUsername ? `https://github.com/${profile.githubUsername}` : "");
-
-    if (copyEmailBtn) {
-      copyEmailBtn.hidden = !profile.email;
-    }
-
-    if (linkedinEl && profile.linkedin) {
-      linkedinEl.href = profile.linkedin;
-      linkedinEl.hidden = false;
-      if (sepLinkedin) sepLinkedin.hidden = false;
-    }
-    if (githubEl && githubUrl) {
-      githubEl.href = githubUrl;
-      githubEl.hidden = false;
-      if (sepGithub) sepGithub.hidden = false;
-    }
-    if (contactEmailEl && profile.email) {
-      contactEmailEl.href = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(profile.email)}&su=${encodeURIComponent("Hello Himanshu")}`;
-      contactEmailEl.hidden = false;
-    }
-    if (contactLinkedinEl && profile.linkedin) {
-      contactLinkedinEl.href = profile.linkedin;
-      contactLinkedinEl.hidden = false;
-    }
-    if (contactGithubEl && githubUrl) {
-      contactGithubEl.href = githubUrl;
-      contactGithubEl.hidden = false;
-    }
-  }
-
-  function renderFirstGlance() {
-    const kpiContainer = document.getElementById("first-glance-kpis");
-    const listContainer = document.getElementById("spotlight-achievements");
-
-    if (kpiContainer) {
-      kpiContainer.replaceChildren();
-      data.firstGlanceMetrics.forEach((item) => {
-        const hasTarget = Boolean(item.target);
-        const box = createEl(hasTarget ? "a" : "div", hasTarget ? "kpi-box kpi-box-link" : "kpi-box");
-        if (hasTarget) {
-          box.href = item.target;
-          box.dataset.target = item.target;
-        }
-        const valEl = createEl("span", "kpi-value", item.value);
-        box.append(
-          valEl,
-          createEl("span", "kpi-label", item.label),
-          createEl("span", "kpi-note", item.note)
-        );
-        kpiContainer.appendChild(box);
-        animateNumericValue(valEl, item.value);
+    function drawTrees(votes) {
+      const [ctx, w, h] = fit($("#trees")), cols = 30, d = w / cols, r = d * .36;
+      votes.forEach((p, i) => {
+        const x = (i % cols + .5) * d, y = (Math.floor(i / cols) + .5) * (h / 10);
+        ctx.beginPath(); ctx.arc(x, y, r, 0, 7);
+        ctx.strokeStyle = "#7fa4ee"; ctx.lineWidth = 1.5; ctx.stroke();
+        if (p > .02) { ctx.globalAlpha = .25 + .75 * p; ctx.fillStyle = "#ffe600"; ctx.fill(); ctx.globalAlpha = 1; }
       });
     }
-
-    if (listContainer) {
-      listContainer.replaceChildren();
-      data.spotlightAchievements.forEach((item, idx) => {
-        const hasTarget = Boolean(item.target);
-        const row = createEl(
-          hasTarget ? "a" : "article",
-          hasTarget ? "spotlight-item spotlight-item-link" : "spotlight-item"
-        );
-        if (hasTarget) {
-          row.href = item.target;
-          row.dataset.target = item.target;
-        }
-        const indexBadge = createEl("span", "spotlight-index", String(idx + 1));
-
-        const body = createEl("div", "spotlight-item-body");
-        const top = createEl("div", "spotlight-item-top");
-        top.append(
-          createEl("h3", "spotlight-item-title", item.title),
-          createEl("span", "spotlight-metric-chip", item.metric)
-        );
-
-        body.append(top, createEl("p", "spotlight-item-desc", item.description));
-        row.append(indexBadge, body);
-        listContainer.appendChild(row);
+    function drawResponse() {
+      const [, name, min, max, , unit] = SENSORS[active - 1];
+      const [ctx, w, h] = fit($("#response")), top = 14, base = h - 28, N = 90, row = state.slice();
+      const X = (v) => ((v - min) / (max - min)) * (w - 16) + 8, Y = (p) => base - p * (base - top);
+      $("#chart-title").textContent = `Failure risk if only ${name.toLowerCase()} changes`;
+      ctx.font = "500 14px Archivo, sans-serif"; ctx.fillStyle = "#d3e2ff";
+      ctx.fillText(`${min} ${unit}`, 0, h - 4);
+      ctx.textAlign = "right"; ctx.fillText(`${max} ${unit}`, w, h - 4); ctx.fillText("Alarm at 50%", w, Y(.5) - 6);
+      ctx.strokeStyle = "#7fa4ee"; ctx.setLineDash([4, 5]); ctx.beginPath(); ctx.moveTo(0, Y(.5)); ctx.lineTo(w, Y(.5)); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(0, base); ctx.lineTo(w, base); ctx.stroke();
+      ctx.beginPath();
+      for (let i = 0; i <= N; i++) {
+        row[active] = min + ((max - min) * i) / N;
+        ctx[i ? "lineTo" : "moveTo"](X(row[active]), Y(vote(row)));
+      }
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5; ctx.lineJoin = "round"; ctx.stroke();
+      ctx.beginPath(); ctx.arc(X(state[active]), Y(vote(state)), 7, 0, 7); ctx.fillStyle = "#ffe600"; ctx.fill();
+    }
+    let queued = 0;
+    function render() {
+      $("#m-0").value = state[0];
+      SENSORS.forEach(([i]) => {
+        const input = $("#m-" + i);
+        input.value = state[i];
+        input.previousElementSibling.lastChild.textContent = `${state[i]} ${input.dataset.unit}`;
+      });
+      [...presets.children].forEach((b, i) => b.setAttribute("aria-pressed", i === chosen));
+      if (model && !queued) queued = requestAnimationFrame(() => {
+        queued = 0;
+        const votes = new Array(300), p = vote(state, votes), pct = Math.round(p * 100);
+        const text = chosen === 4 ? `${pct}% risk, no alarm. This machine did fail, from tool wear.`
+          : p > .5 ? `${pct}% risk. The model raises the alarm.` : `${pct}% risk. The model stays quiet.`;
+        if (verdict.textContent !== text) verdict.textContent = text;
+        drawTrees(votes); drawResponse();
       });
     }
-  }
+    render();
+    const load = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      load.disconnect();
+      const s = el("script", { src: "lab/forest.js" });
+      s.onload = () => { model = decode(window.FOREST); delete window.FOREST; render(); resize.observe($("#trees")); };
+      s.onerror = () => { verdict.textContent = "The model didn’t load. Refresh the page to try again."; };
+      document.body.append(s);
+    }, { rootMargin: "900px" });
+    const resize = new ResizeObserver(render);
+    load.observe($("#machine"));
+  })();
 
-  function renderAchievements(filter = "All", animateFilter = false) {
-    const grid = document.getElementById("achievements-grid");
-    if (!grid) return;
-    grid.replaceChildren();
-
-    const items =
-      filter === "All"
-        ? data.achievements
-        : data.achievements.filter((a) => a.category === filter);
-
-    items.forEach((item, idx) => {
-      const classes = animateFilter
-        ? "achievement-card reveal is-visible card-enter"
-        : "achievement-card reveal";
-      const card = createEl("article", classes);
-      if (item.id) card.id = item.id;
-      card.dataset.category = item.category;
-      card.style.setProperty("--reveal-delay", `${idx * (animateFilter ? 55 : 70)}ms`);
-
-      const topBlock = createEl("div");
-      const meta = createEl("div", "achievement-card-top");
-      meta.append(
-        createEl("span", "tag-badge", item.category),
-        createEl("span", "year-text", item.year)
-      );
-
-      topBlock.append(
-        meta,
-        createEl("h3", "achievement-title", item.title),
-        createEl("p", "achievement-org", item.organization),
-        createEl("p", "achievement-summary", item.summary)
-      );
-
-      const footer = createEl("div", "achievement-footer");
-      footer.append(createEl("span", "highlight-value", item.highlight));
-
-      card.append(topBlock, footer);
-      grid.appendChild(card);
+  /* ---------- 3. Payment reader ---------- */
+  (function wallet() {
+    const SAMPLES = [
+      ["Shop payment", "Payment Successful\n₹1,240.00\nPaid to\nSharma Kirana Store\n21 Dec 2026, 07:42 PM\nUTR: 635512345678\nDebited from A/c XX4321\nPhonePe"],
+      ["Dinner order", "Google Pay\n₹349\nPaid to\nSwiggy\n19 Dec 2026, 9:15 PM\nUPI transaction ID\n635498761234"],
+      ["Two amounts", "Payment Successful\n₹500\n₹650\nPaid to\nMetro Card Recharge\n18/12/2026"],
+      ["Impossible date", "31/02/2026\nPaid ₹80 to Chai Point\nDebited from A/c XX4321"]
+    ];
+    const box = $("#message"), entry = $("#entry"), chips = $("#samples");
+    const money = (n) => "₹" + n.toLocaleString("en-IN", { minimumFractionDigits: n % 1 ? 2 : 0 });
+    function read() {
+      const text = box.value.trim(), r = window.PaymentParser.parsePaymentText(text);
+      [...chips.children].forEach((b, i) => b.setAttribute("aria-pressed", SAMPLES[i][1] === box.value));
+      const missing = [r.amount === null && "amount", r.date === null && "date"].filter(Boolean);
+      const rivals = [...new Set(r.diagnostic.amountCandidates.map((c) => c.amount))];
+      let status = "Ready to save.";
+      if (!text) status = "Paste a payment message to start.";
+      else if (r.amount === null && rivals.length > 1) status = `Which amount is right, ${rivals.slice(0, 3).map(money).join(" or ")}?`;
+      else if (missing.length) status = `Couldn’t find a valid ${missing.join(" or ")}. Please fill it in.`;
+      const list = el("dl");
+      [["Paid to", r.merchant], ["Category", r.merchant || r.amount ? r.category : ""], ["Date", r.date && new Date(r.date + "T00:00").toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })],
+        ["Time", r.time], ["Reference", r.referenceId], ["Paid with", text ? r.paymentMethod : ""]]
+        .forEach(([k, v]) => list.append(el("div", {}, el("dt", { textContent: k }), el("dd", { textContent: v || "Not found" }))));
+      entry.replaceChildren(
+        el("p", { className: "amount", textContent: r.amount === null ? "₹ ?" : money(r.amount) }),
+        el("p", { className: "status" + (text && status !== "Ready to save." ? " ask" : ""), textContent: status }), list);
+    }
+    SAMPLES.forEach(([name, text]) => {
+      const b = el("button", { type: "button", textContent: name });
+      b.addEventListener("click", () => { box.value = text; read(); });
+      chips.append(b);
     });
+    box.value = SAMPLES[0][1];
+    box.addEventListener("input", read);
+    read();
+  })();
 
-    if (!animateFilter) {
-      observeReveals(grid);
-    }
-  }
-
-  function renderExperience() {
-    const container = document.getElementById("experience-list");
-    if (!container) return;
-    container.replaceChildren();
-
-    data.experience.forEach((exp, idx) => {
-      const card = createEl("article", "timeline-card reveal");
-      if (exp.id) card.id = exp.id;
-      card.style.setProperty("--reveal-delay", `${idx * 90}ms`);
-
-      const left = createEl("div");
-      left.append(
-        createEl("div", "timeline-period", exp.period),
-        createEl("div", "timeline-company", exp.company),
-        createEl("div", "timeline-location", exp.location)
-      );
-
-      const right = createEl("div");
-      right.appendChild(createEl("h3", "timeline-role", exp.role));
-
-      const ul = createEl("ul", "timeline-outcomes");
-      exp.outcomes.forEach((outcome) => {
-        ul.appendChild(createEl("li", "", outcome));
-      });
-      right.appendChild(ul);
-
-      card.append(left, right);
-      container.appendChild(card);
-    });
-  }
-
-  function renderProjectsList(projects, baseCount = 0) {
-    const grid = document.getElementById("projects-grid");
-    if (!grid) return;
-    const alreadyVisible = Boolean(grid.querySelector(".is-visible"));
-    grid.replaceChildren();
-
-    projects.forEach((proj, idx) => {
-      const isExtra = baseCount > 0 && idx >= baseCount;
-      const cardClass = alreadyVisible
-        ? isExtra
-          ? "project-card reveal is-visible card-enter"
-          : "project-card reveal is-visible"
-        : "project-card reveal";
-      const card = createEl("article", cardClass);
-      card.style.setProperty("--reveal-delay", `${(isExtra ? idx - baseCount : idx) * 70}ms`);
-
-      const top = createEl("div", "project-top");
-      top.append(
-        createEl("span", "project-role", proj.role),
-        createEl("span", "project-impact", proj.impact)
-      );
-
-      const tags = createEl("div", "project-tags");
-      (proj.tags || []).forEach((tag) => {
-        tags.appendChild(createEl("span", "chip", tag));
-      });
-
-      card.append(
-        top,
-        createEl("h3", "project-title", proj.title),
-        createEl("p", "project-desc", proj.description),
-        tags
-      );
-
-      if (proj.link && proj.link !== "#") {
-        const link = createEl("a", "project-link", "View Repository →");
-        link.href = proj.link;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        card.appendChild(link);
-      }
-
-      grid.appendChild(card);
-    });
-
-    if (!alreadyVisible) {
-      observeReveals(grid);
-    }
-  }
-
-  async function renderProjects() {
-    renderProjectsList(data.projects);
-
-    const username = data.profile.githubUsername;
-    if (!username) return;
-
-    try {
-      const res = await fetch(
-        `https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=updated&per_page=10`
-      );
-      if (!res.ok) return;
-      const repos = await res.json();
-      const existingNames = new Set(
-        data.projects.map((p) => {
-          const slug = p.link ? p.link.split("/").pop() : p.title;
-          return (slug || p.title).toLowerCase();
-        })
-      );
-      const excludedRepos = new Set(["portfolio", "blog"]);
-
-      // Append any newly added non-fork repos not curated or excluded
-      const extraRepos = repos
-        .filter(
-          (r) =>
-            !r.fork &&
-            !existingNames.has(r.name.toLowerCase()) &&
-            !excludedRepos.has(r.name.toLowerCase())
-        )
-        .map((repo) => ({
-          title: repo.name,
-          role: repo.language || "Repository",
-          impact: repo.stargazers_count ? `★ ${repo.stargazers_count} • GitHub` : "GitHub Repo",
-          description:
-            repo.description || "Public repository hosted on GitHub.",
-          tags: [repo.language, ...(repo.topics || []).slice(0, 2)].filter(Boolean),
-          link: repo.html_url,
-        }));
-
-      if (extraRepos.length) {
-        renderProjectsList([...data.projects, ...extraRepos], data.projects.length);
-      }
-    } catch (e) {
-      // Keep curated projects from data.js if offline
-    }
-  }
-
-  function renderSkills() {
-    const grid = document.getElementById("skills-grid");
-    if (!grid) return;
-    grid.replaceChildren();
-
-    data.skills.forEach((group, idx) => {
-      const card = createEl("div", "skill-group reveal");
-      card.style.setProperty("--reveal-delay", `${idx * 80}ms`);
-      card.appendChild(createEl("h3", "skill-group-title", group.group));
-
-      const pills = createEl("div", "skill-pills");
-      group.items.forEach((skill, pillIdx) => {
-        const pill = createEl("span", "skill-pill", skill);
-        pill.style.setProperty("--pill-delay", `${pillIdx * 35}ms`);
-        pills.appendChild(pill);
-      });
-
-      card.appendChild(pills);
-      grid.appendChild(card);
-    });
-  }
-
-  function setupInteractions() {
-    // Theme toggle (Light / Dark Blue Gradient Mode)
-    const themeToggle = document.getElementById("theme-toggle");
-    function applyTheme(theme) {
-      document.documentElement.setAttribute("data-theme", theme);
-      if (themeToggle) {
-        const isDark = theme === "dark";
-        themeToggle.setAttribute("aria-pressed", String(isDark));
-        themeToggle.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
-        themeToggle.setAttribute("title", isDark ? "Switch to light mode" : "Switch to dark mode");
-      }
-    }
-
-    const currentTheme = document.documentElement.getAttribute("data-theme") || "dark";
-    applyTheme(currentTheme);
-
-    if (themeToggle) {
-      themeToggle.addEventListener("click", () => {
-        const nextTheme =
-          document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-        applyTheme(nextTheme);
-        if (!prefersReducedMotion) {
-          themeToggle.classList.remove("is-switching");
-          void themeToggle.offsetWidth;
-          themeToggle.classList.add("is-switching");
-        }
-        try {
-          localStorage.setItem("portfolio-theme", nextTheme);
-        } catch (e) {}
-      });
-    }
-
-    // Key highlights click navigation (scroll to exact card/section and highlight it)
-    let highlightTimer = null;
-    function navigateToHighlightTarget(targetSelector) {
-      if (!targetSelector || !targetSelector.startsWith("#")) return;
-      const targetId = targetSelector.slice(1);
-      let targetEl = document.getElementById(targetId);
-
-      // If an achievement card is hidden by an active category filter, switch back to All
-      if (!targetEl && data.achievements.some((a) => a.id === targetId)) {
-        const filterContainerEl = document.getElementById("achievement-filters");
-        if (filterContainerEl) {
-          filterContainerEl.querySelectorAll(".filter-pill").forEach((pill) => {
-            pill.classList.toggle("is-active", pill.dataset.filter === "All");
-          });
-        }
-        renderAchievements("All", true);
-        targetEl = document.getElementById(targetId);
-      }
-
-      if (!targetEl) return;
-
-      if (targetEl.classList.contains("reveal")) {
-        targetEl.classList.add("is-visible");
-      }
-
-      const isSection = targetEl.tagName === "SECTION";
-      targetEl.scrollIntoView({
-        behavior: "smooth",
-        block: isSection ? "start" : "center",
-      });
-
-      document.querySelectorAll(".is-targeted").forEach((el) => {
-        el.classList.remove("is-targeted");
-      });
-      targetEl.classList.add("is-targeted");
-      clearTimeout(highlightTimer);
-      highlightTimer = setTimeout(() => {
-        targetEl.classList.remove("is-targeted");
-      }, 1800);
-
-      if (window.history && window.history.replaceState) {
-        window.history.replaceState(null, "", targetSelector);
-      }
-    }
-
-    const spotlightCard = document.querySelector(".spotlight-card");
-    if (spotlightCard) {
-      spotlightCard.addEventListener("click", (event) => {
-        const link = event.target.closest("a[data-target]");
-        if (!link) return;
-        event.preventDefault();
-        navigateToHighlightTarget(link.dataset.target);
-      });
-    }
-
-    // Filter pills
-    const filterContainer = document.getElementById("achievement-filters");
-    if (filterContainer) {
-      filterContainer.addEventListener("click", (event) => {
-        const btn = event.target.closest(".filter-pill");
-        if (!btn) return;
-        filterContainer
-          .querySelectorAll(".filter-pill")
-          .forEach((el) => el.classList.remove("is-active"));
-        btn.classList.add("is-active");
-        renderAchievements(btn.dataset.filter || "All", true);
-      });
-    }
-
-    // Copy email button
-    const copyBtn = document.getElementById("copy-email-btn");
-    const copyLabel = document.getElementById("copy-email-label");
-    if (copyBtn && copyLabel) {
-      copyBtn.addEventListener("click", async () => {
-        const email = data.profile.email;
-        try {
-          await navigator.clipboard.writeText(email);
-          copyLabel.textContent = "Email Copied!";
-        } catch {
-          copyLabel.textContent = email;
-        }
-        setTimeout(() => {
-          copyLabel.textContent = "Copy Email";
-        }, 2200);
-      });
-    }
-
-    // Mobile menu toggle
-    const menuToggle = document.getElementById("menu-toggle");
-    const mobileNav = document.getElementById("mobile-nav");
-    if (menuToggle && mobileNav) {
-      menuToggle.addEventListener("click", () => {
-        const isOpen = !mobileNav.hasAttribute("hidden");
-        if (isOpen) {
-          mobileNav.setAttribute("hidden", "");
-          menuToggle.setAttribute("aria-expanded", "false");
-        } else {
-          mobileNav.removeAttribute("hidden");
-          menuToggle.setAttribute("aria-expanded", "true");
-        }
-      });
-
-      mobileNav.querySelectorAll("a").forEach((link) => {
-        link.addEventListener("click", () => {
-          mobileNav.setAttribute("hidden", "");
-          menuToggle.setAttribute("aria-expanded", "false");
-        });
-      });
-    }
-
-    // Scroll reveal observer
-    observeReveals(document);
-
-    // Scroll progress bar + sticky header state
-    const progressEl = document.getElementById("scroll-progress");
-    const headerEl = document.querySelector(".site-header");
-    let scrollTicking = false;
-
-    function updateScrollEffects() {
-      scrollTicking = false;
-      const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
-      if (headerEl) {
-        headerEl.classList.toggle("is-scrolled", scrollTop > 12);
-      }
-      if (progressEl) {
-        const maxScroll =
-          document.documentElement.scrollHeight - document.documentElement.clientHeight;
-        const ratio = maxScroll > 0 ? Math.min(Math.max(scrollTop / maxScroll, 0), 1) : 0;
-        progressEl.style.transform = `scaleX(${ratio})`;
-      }
-    }
-
-    updateScrollEffects();
-    window.addEventListener(
-      "scroll",
-      () => {
-        if (!scrollTicking) {
-          scrollTicking = true;
-          requestAnimationFrame(updateScrollEffects);
-        }
-      },
-      { passive: true }
-    );
-
-    // Active section highlight in top navigation
-    const navLinks = Array.from(document.querySelectorAll(".nav-links a[href^='#']"));
-    const sections = navLinks
-      .map((link) => document.querySelector(link.getAttribute("href")))
-      .filter(Boolean);
-
-    if ("IntersectionObserver" in window && sections.length) {
-      const navObserver = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
-            const id = `#${entry.target.id}`;
-            navLinks.forEach((link) => {
-              link.classList.toggle("is-active", link.getAttribute("href") === id);
-            });
-          });
-        },
-        { rootMargin: "-38% 0px -52% 0px", threshold: 0 }
-      );
-      sections.forEach((section) => navObserver.observe(section));
-    }
-
-    // Subtle pointer-tracking sheen on interactive cards
-    const canTrackPointer =
-      !prefersReducedMotion &&
-      (!window.matchMedia || window.matchMedia("(hover: hover) and (pointer: fine)").matches);
-
-    if (canTrackPointer) {
-      const cardSelector =
-        ".spotlight-card, .achievement-card, .project-card, .timeline-card, .skill-group";
-      document.addEventListener(
-        "pointermove",
-        (event) => {
-          const card = event.target.closest(cardSelector);
-          if (!card) return;
-          const rect = card.getBoundingClientRect();
-          card.style.setProperty("--mouse-x", `${event.clientX - rect.left}px`);
-          card.style.setProperty("--mouse-y", `${event.clientY - rect.top}px`);
-        },
-        { passive: true }
-      );
-    }
-  }
-
-  hydrateProfile();
-  renderFirstGlance();
-  renderAchievements();
-  renderExperience();
-  renderProjects();
-  renderSkills();
-  setupInteractions();
+  if (document.fonts) document.fonts.ready.then(() => redraws.forEach((draw) => draw()));
 })();

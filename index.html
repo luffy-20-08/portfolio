@@ -1,256 +1,238 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portfolio — First-Glance Achievements & Career Highlights</title>
-  <meta
-    name="description"
-    content="Simple, stylish professional portfolio highlighting key achievements, measurable impact, experience, and projects."
-  />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Himanshu Prafull Shinde</title>
+  <meta name="description" content="Third-year Computer Science diploma student and former AI/ML intern at DRDO, Pune. Try three of my projects in the browser: a clip finder, a machine-failure model and a payment reader." />
+  <link rel="canonical" href="https://luffy-20-08.github.io/portfolio/" />
+  <meta name="theme-color" content="#071630" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://luffy-20-08.github.io/portfolio/" />
+  <meta property="og:title" content="Himanshu Prafull Shinde" />
+  <meta property="og:description" content="AI, ML and full-stack projects you can run on the page." />
+  <meta property="og:image" content="https://luffy-20-08.github.io/portfolio/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <script>
+    try { document.documentElement.dataset.theme = localStorage.getItem("portfolio-theme") || "dark"; } catch (e) {}
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
-    rel="stylesheet"
-  />
-  <script>
-    (function () {
-      try {
-        var saved = localStorage.getItem("portfolio-theme");
-        var theme = saved || "dark";
-        document.documentElement.setAttribute("data-theme", theme);
-      } catch (e) {}
-    })();
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"Person","name":"Himanshu Prafull Shinde","url":"https://luffy-20-08.github.io/portfolio/","jobTitle":"Computer Science diploma student","affiliation":{"@type":"CollegeOrUniversity","name":"Sanjay Ghodawat Institute"},"address":{"@type":"PostalAddress","addressRegion":"Maharashtra","addressCountry":"IN"},"sameAs":["https://github.com/luffy-20-08"]}
+  </script>
 </head>
-<body>
-  <!-- Subtle Top Atmospheric Blue Glow (Zero Purple) -->
-  <div class="bg-aura" aria-hidden="true"></div>
-  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
 
-  <header class="site-header" id="top">
-    <div class="container header-inner">
-      <a href="#top" class="brand" aria-label="Home">
-        <span class="brand-mark" id="brand-initials">HS</span>
-        <span class="brand-name" id="brand-name">Himanshu Prafull Shinde</span>
-      </a>
-
-      <nav class="nav-links" aria-label="Primary Navigation">
-        <a href="#achievements">Highlights</a>
-        <a href="#experience">Experience &amp; Education</a>
-        <a href="#projects">Projects</a>
-        <a href="#skills">Skills</a>
-      </nav>
-
-      <div class="header-actions">
-        <button
-          class="theme-toggle"
-          id="theme-toggle"
-          type="button"
-          aria-label="Toggle dark mode"
-          aria-pressed="false"
-          title="Toggle dark mode"
-        >
-          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2"></path>
-            <path d="M12 20v2"></path>
-            <path d="m4.93 4.93 1.41 1.41"></path>
-            <path d="m17.66 17.66 1.41 1.41"></path>
-            <path d="M2 12h2"></path>
-            <path d="M20 12h2"></path>
-            <path d="m6.34 17.66-1.41 1.41"></path>
-            <path d="m19.07 4.93-1.41 1.41"></path>
-          </svg>
-          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
-          </svg>
-        </button>
-        <a href="#contact" class="btn btn-primary btn-sm header-contact-btn">Contact</a>
-        <button
-          class="menu-toggle"
-          id="menu-toggle"
-          type="button"
-          aria-label="Toggle navigation menu"
-          aria-expanded="false"
-        >
-          <span></span>
-          <span></span>
-        </button>
-      </div>
-    </div>
-
-    <div class="mobile-nav" id="mobile-nav" hidden>
-      <a href="#achievements">Highlights</a>
-      <a href="#experience">Experience &amp; Education</a>
-      <a href="#projects">Projects</a>
-      <a href="#skills">Skills</a>
-      <a href="#contact" class="mobile-cta">Contact</a>
-    </div>
+  <header class="bar">
+    <a class="brand" href="#top">Himanshu Shinde</a>
+    <nav aria-label="Main">
+      <a href="#work">Projects</a>
+      <a href="#background">Background</a>
+      <a href="#tools">Tools</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <button class="icon-btn" id="theme" type="button" aria-label="Switch to light theme">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>
+    </button>
   </header>
 
-  <main>
-    <!-- HERO: Manager / HR First-Glance Section -->
-    <section class="hero">
-      <div class="container hero-grid">
-        <div class="hero-intro">
-          <div class="focus-pill">
-            <span class="pulse-dot" aria-hidden="true"></span>
-            <span id="profile-badge">Sanjay Ghodawat Institute • CSE</span>
-          </div>
-
-          <h1 class="hero-title" id="profile-name">Himanshu Prafull Shinde</h1>
-          <p class="hero-role" id="profile-role">Diploma CSE (3rd Year) • AI/ML Intern at DRDO, Pune</p>
-          <p class="hero-tagline" id="profile-tagline">
-            Computer Science &amp; Engineering student at Sanjay Ghodawat Institute with AI/ML internship experience at DRDO, Pune, building practical machine learning and web projects.
-          </p>
-
-          <div class="hero-cta-row">
-            <a href="#achievements" class="btn btn-primary">
-              <span>View Highlights</span>
-              <svg class="btn-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M5 12h14"></path>
-                <path d="m12 5 7 7-7 7"></path>
-              </svg>
-            </a>
-            <button type="button" class="btn btn-outline" id="copy-email-btn" hidden>
-              <span id="copy-email-label">Copy Email</span>
-            </button>
-          </div>
-
-          <div class="hero-meta">
-            <span id="profile-location">Maharashtra, India</span>
-            <span class="meta-sep" id="sep-linkedin" aria-hidden="true" hidden>•</span>
-            <a id="profile-linkedin" href="#" target="_blank" rel="noopener noreferrer" hidden>LinkedIn</a>
-            <span class="meta-sep" id="sep-github" aria-hidden="true" hidden>•</span>
-            <a id="profile-github" href="#" target="_blank" rel="noopener noreferrer" hidden>GitHub</a>
+  <main id="main">
+    <section class="hero" id="hero" aria-label="Introduction">
+      <canvas id="scene" aria-hidden="true"></canvas>
+      <div class="hero-copy">
+        <p class="open">Open to an internship or job</p>
+        <h1><span>Himanshu</span> <span>Prafull</span> <span>Shinde</span></h1>
+        <p class="lead">I’m a third-year Computer Science diploma student who interned in AI and machine learning at DRDO, Pune. I build software that watches, predicts and reads. You can run three of my projects on this page.</p>
+        <div class="actions">
+          <a class="btn solid" href="#work">Try the projects</a>
+          <button class="btn" type="button" data-copy>Copy email</button>
+          <a class="btn" href="https://github.com/luffy-20-08" target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </div>
+      <div class="stage" id="stage">
+        <div class="crop" id="crop">
+          <canvas id="lit" aria-hidden="true"></canvas>
+          <p class="caption" id="caption" data-style="classic" aria-hidden="true"></p>
+          <i></i><i></i><i></i><i></i>
+        </div>
+        <div class="deck">
+          <button class="icon-btn" id="play" type="button" aria-label="Pause captions"></button>
+          <label class="sr" for="pan">Move the crop across the scene</label>
+          <input id="pan" type="range" min="0" max="100" value="50" />
+          <div class="styles" role="group" aria-label="Caption style">
+            <button type="button" data-cap="classic" aria-pressed="true">Classic</button>
+            <button type="button" data-cap="word" aria-pressed="false">One word</button>
+            <button type="button" data-cap="type" aria-pressed="false">Typewriter</button>
           </div>
         </div>
-
-        <!-- FIRST-GLANCE ACHIEVEMENTS SPOTLIGHT CARD -->
-        <aside class="spotlight-card" aria-label="First-Glance Key Achievements">
-          <div class="spotlight-header">
-            <div>
-              <span class="spotlight-eyebrow">AT A GLANCE — KEY HIGHLIGHTS</span>
-              <h2 class="spotlight-heading">Achievements &amp; Credentials</h2>
-            </div>
-            <span class="spotlight-badge">DRDO • AI/ML • CSE</span>
-          </div>
-
-          <!-- Key KPI Strip -->
-          <div class="kpi-strip" id="first-glance-kpis"></div>
-
-          <!-- Top 3 Spotlight Achievements -->
-          <div class="spotlight-list" id="spotlight-achievements"></div>
-        </aside>
       </div>
     </section>
 
-    <!-- FULL ACHIEVEMENTS & RECOGNITION -->
-    <section class="section" id="achievements">
-      <div class="container">
-        <div class="section-header">
+    <dl class="glance" aria-label="At a glance">
+      <div><dt>Internship</dt><dd>AI / ML at DRDO, Pune</dd></div>
+      <div><dt>Studying</dt><dd>Diploma in Computer Science, third year</dd></div>
+      <div><dt>Institute</dt><dd>Sanjay Ghodawat Institute</dd></div>
+      <div><dt>Based in</dt><dd>Maharashtra, India</dd></div>
+    </dl>
+
+    <div id="work">
+      <!-- 1. AutoShorts AI -->
+      <section class="lab" id="clips">
+        <header class="lab-head">
+          <h2>Find the moment worth clipping</h2>
           <div>
-            <span class="section-eyebrow">Track Record</span>
-            <h2 class="section-title">Achievements &amp; Recognition</h2>
+            <p>AutoShorts AI turns long 16:9 streams into vertical shorts with animated captions. Its first job is deciding which seconds matter. Change what it listens for and watch the picks move.</p>
+            <p class="links"><a href="https://github.com/luffy-20-08/clipping" target="_blank" rel="noopener">AutoShorts AI source</a></p>
           </div>
-          <div class="filter-pills" id="achievement-filters" role="tablist" aria-label="Filter achievements">
-            <button type="button" class="filter-pill is-active" data-filter="All">All</button>
-            <button type="button" class="filter-pill" data-filter="Internship">Internship</button>
-            <button type="button" class="filter-pill" data-filter="Academics">Academics</button>
-            <button type="button" class="filter-pill" data-filter="Projects">Projects</button>
-          </div>
+        </header>
+
+        <div class="timeline">
+          <canvas id="wave" role="img" aria-label="Loudness of the sample stream over seven minutes and forty-five seconds"></canvas>
+          <div id="picks"></div>
+          <div class="ticks" id="ticks" aria-hidden="true"></div>
         </div>
 
-        <div class="achievements-grid" id="achievements-grid"></div>
-      </div>
-    </section>
+        <div class="clip-grid">
+          <form class="controls" id="clip-form">
+            <label for="w-audio">Loud reactions <output for="w-audio"></output></label>
+            <input id="w-audio" name="audio" type="range" min="0" max="100" value="40" />
+            <label for="w-hook">Hook phrases <output for="w-hook"></output></label>
+            <input id="w-hook" name="hook" type="range" min="0" max="100" value="35" />
+            <label for="w-density">Talking pace <output for="w-density"></output></label>
+            <input id="w-density" name="density" type="range" min="0" max="100" value="25" />
+            <label for="w-length">Clip length <output for="w-length"></output></label>
+            <input id="w-length" name="length" type="range" min="30" max="60" step="5" value="45" />
+            <label for="w-count">Clips to pick <output for="w-count"></output></label>
+            <input id="w-count" name="count" type="range" min="1" max="5" value="3" />
+            <button class="btn" type="reset">Reset to project defaults</button>
+          </form>
+          <div class="clip-out" id="clip-out" aria-live="polite"></div>
+        </div>
+        <p class="note">This is a JavaScript port of the project’s local scoring rule, run on a sample stream I wrote. The full pipeline adds Whisper transcription, optional ranking with Ollama or Gemini, face tracking and FFmpeg rendering, with 15 layouts and 15 caption styles behind a FastAPI and Next.js app.</p>
+      </section>
 
-    <!-- EXPERIENCE -->
-    <section class="section section-tinted" id="experience">
-      <div class="container">
-        <div class="section-header">
+      <!-- 2. Predictive maintenance -->
+      <section class="lab machine" id="machine">
+        <header class="lab-head">
+          <h2>Push a machine until it breaks</h2>
           <div>
-            <span class="section-eyebrow">Background</span>
-            <h2 class="section-title">Experience &amp; Education</h2>
+            <p>I trained 300 decision trees to predict equipment failure from sensor readings. All 300 are loaded here. Each dot is one tree, and it fills in when that tree expects a failure.</p>
+            <p class="links"><a href="https://github.com/luffy-20-08/machine_mantainance" target="_blank" rel="noopener">Machine maintenance source</a></p>
+          </div>
+        </header>
+        <div class="machine-grid">
+          <form class="controls" id="machine-form">
+            <div class="chips" id="presets" role="group" aria-label="Real readings from the test data"></div>
+            <label for="m-0">Product quality</label>
+            <select id="m-0"><option value="1">Low</option><option value="2">Medium</option><option value="0">High</option></select>
+            <div id="sensors"></div>
+          </form>
+          <div class="votes">
+            <p class="verdict" id="verdict" aria-live="polite">Loading 300 trees…</p>
+            <canvas id="trees" role="img" aria-label="Votes from 300 trees"></canvas>
+            <p class="chart-title" id="chart-title"></p>
+            <canvas id="response" role="img" aria-label="How failure risk changes with the selected reading"></canvas>
           </div>
         </div>
+        <div class="honest">
+          <p><strong>50 of 68</strong> failures caught in 2,000 test readings, with 23 false alarms.</p>
+          <p>Accuracy is 98.0%, but that number flatters the model. Failures are rare, so always answering “no failure” would score 96.6%. Failures caught is the number to improve next.</p>
+        </div>
+        <p class="note">Data: AI4I 2020 Predictive Maintenance Dataset, UCI Machine Learning Repository (synthetic, 10,000 rows).</p>
+      </section>
 
-        <div class="timeline" id="experience-list"></div>
-      </div>
-    </section>
-
-    <!-- PROJECTS -->
-    <section class="section" id="projects">
-      <div class="container">
-        <div class="section-header">
+      <!-- 3. Wallet -->
+      <section class="lab" id="wallet">
+        <header class="lab-head">
+          <h2>Read a payment, and know when to ask</h2>
           <div>
-            <span class="section-eyebrow">Selected Work</span>
-            <h2 class="section-title">Featured Projects</h2>
+            <p>Wallet is my income and expense tracker for web and Android. Share a UPI screenshot and it fills in the entry for you. If the text is ambiguous it asks, because a wrong amount is worse than a blank one. Edit the message to test it.</p>
+            <p class="links"><a href="https://wallet-ochre-tau.vercel.app" target="_blank" rel="noopener">Open Wallet</a> <a href="https://github.com/luffy-20-08/wallet" target="_blank" rel="noopener">Wallet source</a></p>
           </div>
-        </div>
-
-        <div class="projects-grid" id="projects-grid"></div>
-      </div>
-    </section>
-
-    <!-- SKILLS -->
-    <section class="section section-tinted" id="skills">
-      <div class="container">
-        <div class="section-header">
+        </header>
+        <div class="wallet-grid">
           <div>
-            <span class="section-eyebrow">Capabilities</span>
-            <h2 class="section-title">Core Skills</h2>
+            <div class="chips" id="samples" role="group" aria-label="Sample messages"></div>
+            <label for="message">Payment text</label>
+            <textarea id="message" rows="9" spellcheck="false"></textarea>
           </div>
+          <div class="entry" id="entry" aria-live="polite"></div>
         </div>
+        <p class="note">This runs the same parser file the app ships. Sample payments are made up, and nothing you type leaves your browser. On Android, ML Kit reads the screenshot first. The app also has JWT sessions, recurring payments and PDF, Excel and CSV export, on Express and MongoDB.</p>
+      </section>
+    </div>
 
-        <div class="skills-grid" id="skills-grid"></div>
-      </div>
+    <section class="background" id="background">
+      <h2>Background</h2>
+      <ol>
+        <li>
+          <h3>AI / ML intern</h3>
+          <p class="where">Defence Research and Development Organisation (DRDO), Pune</p>
+          <p>Worked on data preprocessing, supervised learning pipelines in Python and model evaluation in a research setting.</p>
+        </li>
+        <li>
+          <h3>Diploma in Computer Science &amp; Engineering</h3>
+          <p class="where">Sanjay Ghodawat Institute, third year, ongoing</p>
+          <p>Core programming, data structures and applied software engineering, put to use in the projects above.</p>
+        </li>
+      </ol>
     </section>
 
-    <!-- CONTACT CTA -->
-    <section class="section contact-section" id="contact">
-      <div class="container">
-        <div class="contact-banner">
-          <div class="contact-copy">
-            <span class="spotlight-eyebrow">Let’s Connect</span>
-            <h2>Have a question, idea, or collaboration in mind?</h2>
-            <p>
-              Feel free to reach out directly via email or connect on LinkedIn.
-            </p>
-          </div>
-          <div class="contact-actions">
-            <a
-              href="https://mail.google.com/mail/?view=cm&fs=1&to=shindehimanshu@gmail.com&su=Hello%20Himanshu"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn btn-light"
-              id="contact-email-link"
-            >
-              Email Me
-            </a>
-            <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-glass" id="contact-linkedin-link" hidden>
-              View LinkedIn
-            </a>
-            <a href="https://github.com/luffy-20-08" target="_blank" rel="noopener noreferrer" class="btn btn-glass" id="contact-github-link">
-              GitHub Profile
-            </a>
-          </div>
-        </div>
+    <section class="tools" id="tools">
+      <h2>Tools, and where I used them</h2>
+      <dl>
+        <div><dt>AutoShorts AI</dt><dd>Python, FastAPI, Next.js, faster-whisper, FFmpeg, OpenCV, Ollama, Gemini API</dd></div>
+        <div><dt>Machine maintenance</dt><dd>Python, scikit-learn, pandas, NumPy, Matplotlib, Weights &amp; Biases</dd></div>
+        <div><dt>Wallet</dt><dd>JavaScript, Node.js, Express, MongoDB, JWT, Capacitor, Java, ML Kit</dd></div>
+        <div><dt><a href="https://luffy-20-08.github.io/Project-Gaming-Website/" target="_blank" rel="noopener">Gaming website</a></dt><dd>HTML and CSS, an early front-end project</dd></div>
+      </dl>
+    </section>
+
+    <section class="contact" id="contact">
+      <h2>Have a role or a project in mind?</h2>
+      <a class="mail" href="mailto:shindehimanshu@gmail.com?subject=Hello%20Himanshu">shindehimanshu@gmail.com</a>
+      <div class="actions">
+        <button class="btn solid" type="button" data-copy>Copy email</button>
+        <a class="btn" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=shindehimanshu@gmail.com&amp;su=Hello%20Himanshu" target="_blank" rel="noopener">Write in Gmail</a>
+        <a class="btn" href="https://github.com/luffy-20-08" target="_blank" rel="noopener">GitHub</a>
+        <button class="btn" type="button" id="print">Print one-page CV</button>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <p>&copy; <span id="current-year"></span> <span id="footer-name">Himanshu Prafull Shinde</span>.</p>
-      <a href="#top" class="back-to-top">Back to top ↑</a>
-    </div>
-  </footer>
+  <footer><p>© <span id="year">2026</span> Himanshu Prafull Shinde</p><a href="#top">Back to top</a></footer>
 
-  <script src="data.js"></script>
-  <script src="app.js"></script>
+  <!-- Printed instead of the page: Ctrl+P or "Print one-page CV" -->
+  <article class="cv">
+    <h1>Himanshu Prafull Shinde</h1>
+    <p>Maharashtra, India · shindehimanshu@gmail.com · github.com/luffy-20-08 · luffy-20-08.github.io/portfolio</p>
+    <p>Third-year Computer Science diploma student with an AI/ML internship at DRDO, Pune. Open to an internship or job.</p>
+    <h2>Experience</h2>
+    <h3>AI / ML intern, DRDO, Pune</h3>
+    <p>Data preprocessing, supervised learning pipelines in Python and model evaluation in a research setting.</p>
+    <h2>Projects</h2>
+    <h3>AutoShorts AI (Python, FastAPI, Next.js, faster-whisper, FFmpeg)</h3>
+    <p>Turns 16:9 streams and long videos into captioned 9:16 shorts. Scores moments by audio energy, hook phrases and speaking pace, with optional LLM ranking. 15 layouts and 15 caption styles.</p>
+    <h3>Wallet (Express, MongoDB, JWT, Capacitor, ML Kit)</h3>
+    <p>Income and expense tracker for web and Android. Reads UPI payment screenshots into entries and asks for confirmation when unsure. PDF, Excel and CSV export. Live at wallet-ochre-tau.vercel.app.</p>
+    <h3>Machine maintenance (Python, scikit-learn, Weights &amp; Biases)</h3>
+    <p>300-tree random forest on the AI4I 2020 dataset. Catches 50 of 68 failures in 2,000 test readings, with 23 false alarms.</p>
+    <h2>Education</h2>
+    <h3>Diploma in Computer Science &amp; Engineering, Sanjay Ghodawat Institute</h3>
+    <p>Third year, ongoing.</p>
+    <h2>Skills</h2>
+    <p>Python, scikit-learn, pandas, NumPy, FastAPI, Next.js, JavaScript, Node.js, Express, MongoDB, FFmpeg, Capacitor (Android), HTML, CSS, Git.</p>
+  </article>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="lab/clips.js" defer></script>
+  <script src="lab/payment-parser.js" defer></script>
+  <script src="app.js" defer></script>
 </body>
 </html>
