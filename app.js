@@ -2,7 +2,6 @@
   "use strict";
   const $ = (s, root = document) => root.querySelector(s);
   const $$ = (s, root = document) => [...root.querySelectorAll(s)];
-  const still = matchMedia("(prefers-reduced-motion: reduce)");
   const EMAIL = "shindehimanshu26@gmail.com";
   const el = (tag, props = {}, ...kids) => {
     const node = Object.assign(document.createElement(tag), props);
@@ -111,14 +110,11 @@
     ids.forEach((id) => spy.observe(document.getElementById(id)));
   };
   spyOn($$(".bar nav a"), ["hero", "work", "background", "tools", "contact"]);
-  spyOn($$(".tabs a"), ["clips", "machine", "wallet"]);
+  spyOn($$(".tabs a"), ["clips", "machine", "wallet", "musify"]);
 
-  /* ---------- Hero: scene, travelling crop, captions ---------- */
+  /* ---------- Hero: background scene ---------- */
   function hero() {
-    const box = $("#hero"), stage = $("#stage"), crop = $("#crop"), caption = $("#caption"), pan = $("#pan"), play = $("#play");
-    const lit = document.createElement("canvas");
-    const LIT = { sky: ["#0f56cf", "#58bdf0", "#fff0c4"], sun: "#fffbe8", far: ["#7db9ee", "#4a92e2", "#2266cb"], bars: ["#0f469f", "#062763"] };
-    const DIM = {
+    const COLORS = {
       dark: { sky: ["#071630", "#0a1f42", "#10305e"], sun: "#1a4077", far: ["#0e2a54", "#0c2549", "#0a2040"], bars: ["#081a37", "#05122a"] },
       light: { sky: ["#ffffff", "#f2f7ff", "#e3eefd"], sun: "#ffffff", far: ["#dce9fb", "#d2e2f9", "#c6daf6"], bars: ["#b9d1f3", "#a9c6ee"] }
     };
@@ -126,111 +122,35 @@
       const a = i * 2.7 + 1;
       return .5 + .24 * Math.sin(x * 3.1 + a * 1.9) + .15 * Math.sin(x * 7.3 + a * 3.1) + .08 * Math.sin(x * 17 + a) + .04 * Math.sin(x * 41 + a * 5);
     };
-    // The scene starts at y = t, so on phones it sits behind the crop and not the text
-    function paint(ctx, w, full, p, t, sunX) {
-      const h = full - t, sky = ctx.createLinearGradient(0, t, 0, t + h * .8);
+    function draw() {
+      const [ctx, w, h] = fit($("#scene"));
+      const p = COLORS[document.documentElement.dataset.theme] || COLORS.dark;
+      const sky = ctx.createLinearGradient(0, 0, 0, h * .8);
       p.sky.forEach((c, i) => sky.addColorStop(i / 2, c));
-      ctx.fillStyle = sky; ctx.fillRect(0, 0, w, full);
-      ctx.fillStyle = p.sun; ctx.beginPath(); ctx.arc(sunX, t + h * .34, Math.min(w, h) * .12, 0, 7); ctx.fill();
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = p.sun; ctx.beginPath(); ctx.arc(w * .78, h * .34, Math.min(w, h) * .12, 0, 7); ctx.fill();
       const unit = 1 / Math.max(620, h);
       p.far.forEach((c, i) => {
-        ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, full);
-        for (let x = 0; x <= w + 6; x += 6) ctx.lineTo(x, t + h * (.62 + i * .08) - ridge(x * unit, i) * h * .26);
-        ctx.lineTo(w + 6, full); ctx.fill();
+        ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, h);
+        for (let x = 0; x <= w + 6; x += 6) ctx.lineTo(x, h * (.62 + i * .08) - ridge(x * unit, i) * h * .26);
+        ctx.lineTo(w + 6, h); ctx.fill();
       });
       p.bars.forEach((c, i) => {
         ctx.fillStyle = c;
         const step = 11 + i * 3;
         for (let x = 0, n = 0; x < w; x += step, n++) {
           const jitter = .82 + .18 * Math.sin(n * 12.9898 + i) * Math.cos(n * 4.1);
-          const top = t + h * (.95 + i * .1) - ridge(x * unit, i + 4) * h * .4 * jitter;
-          ctx.beginPath(); ctx.roundRect(x, top, step - 4, Math.max(20, full - top + 20), (step - 4) / 2); ctx.fill();
+          const top = h * (.95 + i * .1) - ridge(x * unit, i + 4) * h * .4 * jitter;
+          ctx.beginPath(); ctx.roundRect(x, top, step - 4, Math.max(20, h - top + 20), (step - 4) / 2); ctx.fill();
         }
       });
     }
-
-    let W = 0, H = 0, ox = 0, oy = 0, range = 0, x = 0, target = .55, held = false, ctxLit, cw, ch;
-    function layout() {
-      const [ctx, w, h] = fit($("#scene"));
-      W = w; H = h;
-      const a = box.getBoundingClientRect(), b = stage.getBoundingClientRect();
-      ox = b.left - a.left; oy = b.top - a.top;
-      const t = ox < w * .3 ? oy - 40 : 0, sunX = ox + stage.clientWidth * .6;
-      paint(ctx, w, h, DIM[document.documentElement.dataset.theme] || DIM.dark, t, sunX);
-      const r = Math.min(devicePixelRatio || 1, 2);
-      lit.width = w * r; lit.height = h * r;
-      const c = lit.getContext("2d"); c.setTransform(r, 0, 0, r, 0, 0);
-      paint(c, w, h, LIT, t, sunX);
-      [ctxLit, cw, ch] = fit($("#lit"));
-      range = Math.max(0, stage.clientWidth - crop.offsetWidth);
-      x = target * range; place();
-    }
-    function place() {
-      crop.style.transform = `translateX(${x}px)`;
-      const r = lit.width / W;
-      ctxLit.drawImage(lit, (ox + x) * r, oy * r, cw * r, ch * r, 0, 0, cw, ch);
-      if (document.activeElement !== pan) pan.value = range ? (x / range) * 100 : 50;
-    }
-
-    const LINES = ["Hi, I’m Himanshu", "Third-year computer science", "I interned at DRDO in Pune", "I turn long streams into shorts", "I predict machine failures", "I read payments, carefully", "Scroll down and try them"];
-    const STOPS = [.55, .1, .85, .4, 1, .2, .6];
-    let line = 0, word = 0, playing = !still.matches, visible = true, next = 0, raf = 0;
-    function showLine() {
-      caption.replaceChildren(...LINES[line].split(" ").map((w) => el("b", { textContent: w })));
-      if (!held) target = STOPS[line];
-      showWord();
-    }
-    function showWord() {
-      [...caption.children].forEach((b, i) => { b.className = i === word ? "on" : i < word ? "said" : ""; });
-    }
-    function tick(now) {
-      raf = 0;
-      if (playing && now > next) {
-        if (next) word++;
-        if (word > caption.children.length + 1) { word = 0; line = (line + 1) % LINES.length; showLine(); }
-        else if (word < caption.children.length) showWord();
-        next = now + 330;
-      }
-      const goal = target * range;
-      if (Math.abs(goal - x) > .3) { x += (goal - x) * (held ? .35 : .045); place(); }
-      run();
-    }
-    function run() {
-      const moving = Math.abs(target * range - x) > .3;
-      if (!raf && visible && (playing || moving)) raf = requestAnimationFrame(tick);
-    }
-    function setPlaying(on) {
-      playing = on;
-      play.setAttribute("aria-label", on ? "Pause captions" : "Play captions");
-      play.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="${on ? "M7 5h4v14H7zM13 5h4v14h-4z" : "M7 4l13 8-13 8z"}"/></svg>`;
-      run();
-    }
-    play.addEventListener("click", () => setPlaying(!playing));
-    $$("[data-cap]").forEach((b) => b.addEventListener("click", () => {
-      caption.dataset.style = b.dataset.cap;
-      $$("[data-cap]").forEach((o) => o.setAttribute("aria-pressed", o === b));
-    }));
-    const jump = () => { if (still.matches) { x = target * range; place(); } else run(); };
-    pan.addEventListener("input", () => { held = true; target = pan.value / 100; jump(); });
-    pan.addEventListener("change", () => { held = false; });
-    let from = null;
-    crop.addEventListener("pointerdown", (e) => { from = e.clientX - x; held = true; crop.setPointerCapture(e.pointerId); });
-    crop.addEventListener("pointermove", (e) => {
-      if (from === null || !range) return;
-      target = Math.max(0, Math.min(1, (e.clientX - from) / range)); jump();
-    });
-    ["pointerup", "pointercancel"].forEach((n) => crop.addEventListener(n, () => { from = null; held = false; }));
-    const seen = new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); });
-    seen.observe(box);
-    const resize = new ResizeObserver(layout);
-    resize.observe(box);
-    redraws.push(layout);
-    showLine(); layout(); setPlaying(playing);
+    new ResizeObserver(draw).observe($("#hero"));
+    redraws.push(draw);
+    draw();
   }
-  try { hero(); } catch (e) {
-    console.error(e);
-    fault($("#stage"), "The animation couldn’t start in this browser. The projects below don’t depend on it.");
-  }
+  // Only decoration: without it the hero keeps its plain background
+  try { hero(); } catch (e) { console.error(e); }
 
   /* ---------- 1. Clip finder ---------- */
   function clips() {

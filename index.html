@@ -41,7 +41,7 @@
     </button>
   </header>
 
-  <noscript><p class="notice">JavaScript is turned off, so the three project demos can’t run. Turn it on and refresh to try them.</p></noscript>
+  <noscript><p class="notice">JavaScript is turned off, so the project demos can’t run. Turn it on and refresh to try them.</p></noscript>
   <p class="notice" id="app-failed" role="alert" hidden>The project demos couldn’t load. Check your connection, then refresh the page.</p>
 
   <main id="main">
@@ -50,28 +50,11 @@
       <div class="hero-copy">
         <p class="open">Open to an internship or job</p>
         <h1><span>Himanshu</span> <span>Prafull</span> <span>Shinde</span></h1>
-        <p class="lead">I’m a third-year Computer Science diploma student who interned in AI and machine learning at DRDO, Pune. I build software that watches, predicts and reads. Three of my projects run right on this page: <a href="#clips">AutoShorts AI</a>, <a href="#machine">Machine maintenance</a> and <a href="#wallet">Wallet</a>.</p>
+        <p class="lead">I’m a third-year Computer Science diploma student who interned in AI and machine learning at DRDO, Pune. I build software that watches, predicts and reads. Three of my projects run right on this page: <a href="#clips">AutoShorts AI</a>, <a href="#machine">Machine maintenance</a> and <a href="#wallet">Wallet</a>. A fourth, <a href="#musify">Musify</a>, puts song lyrics on your Windows desktop.</p>
         <div class="actions">
           <a class="btn solid" href="#work">Try the projects</a>
           <button class="btn" type="button" data-copy>Copy email</button>
           <a class="btn" href="https://github.com/luffy-20-08" target="_blank" rel="noopener">GitHub</a>
-        </div>
-      </div>
-      <div class="stage" id="stage">
-        <div class="crop" id="crop">
-          <canvas id="lit" aria-hidden="true"></canvas>
-          <p class="caption" id="caption" data-style="classic" aria-hidden="true"></p>
-          <i></i><i></i><i></i><i></i>
-        </div>
-        <div class="deck">
-          <button class="icon-btn" id="play" type="button" aria-label="Pause captions"></button>
-          <label class="sr" for="pan">Move the crop across the scene</label>
-          <input id="pan" type="range" min="0" max="100" value="50" />
-          <div class="styles" role="group" aria-label="Caption style">
-            <button type="button" data-cap="classic" aria-pressed="true">Classic</button>
-            <button type="button" data-cap="word" aria-pressed="false">One word</button>
-            <button type="button" data-cap="type" aria-pressed="false">Typewriter</button>
-          </div>
         </div>
       </div>
     </section>
@@ -90,20 +73,22 @@
           <li><a href="#clips"><strong>AutoShorts AI</strong> <span>Finds the best moments in a long stream and turns them into captioned shorts.</span></a></li>
           <li><a href="#machine"><strong>Machine maintenance</strong> <span>Predicts equipment failure from sensor readings with 300 decision trees.</span></a></li>
           <li><a href="#wallet"><strong>Wallet</strong> <span>Tracks income and expenses, and reads UPI payment screenshots for you.</span></a></li>
+          <li><a href="#musify"><strong>Musify</strong> <span>Shows time-synced lyrics and music widgets on your Windows desktop.</span></a></li>
         </ol>
       </section>
 
       <nav class="tabs" aria-label="Projects">
         <a href="#clips">AutoShorts AI</a>
-        <a href="#machine">Machine maintenance</a>
+        <a href="#machine">Machine<span>&nbsp;maintenance</span></a>
         <a href="#wallet">Wallet</a>
+        <a href="#musify">Musify</a>
       </nav>
 
       <!-- 1. AutoShorts AI -->
       <section class="lab" id="clips">
         <header class="lab-head">
           <div>
-            <p class="step">Project 1 of 3</p>
+            <p class="step">Project 1 of 4</p>
             <h2>AutoShorts AI</h2>
             <p class="tagline">Find the moment worth clipping</p>
           </div>
@@ -143,7 +128,7 @@
       <section class="lab machine" id="machine">
         <header class="lab-head">
           <div>
-            <p class="step">Project 2 of 3</p>
+            <p class="step">Project 2 of 4</p>
             <h2>Machine maintenance</h2>
             <p class="tagline">Push a machine until it breaks</p>
           </div>
@@ -178,7 +163,7 @@
       <section class="lab" id="wallet">
         <header class="lab-head">
           <div>
-            <p class="step">Project 3 of 3</p>
+            <p class="step">Project 3 of 4</p>
             <h2>Wallet</h2>
             <p class="tagline">Read a payment, and know when to ask</p>
           </div>
@@ -213,6 +198,37 @@
             <li><strong>Tap Install,</strong> then open Wallet from your home screen.</li>
           </ol>
         </div>
+        <a class="next" href="#musify"><span>Next project</span> <strong>Musify</strong></a>
+      </section>
+
+      <!-- 4. Musify -->
+      <section class="lab" id="musify">
+        <header class="lab-head">
+          <div>
+            <p class="step">Project 4 of 4</p>
+            <h2>Musify</h2>
+            <p class="tagline">Song lyrics, live on your desktop</p>
+          </div>
+          <div>
+            <p>Play a song in Spotify, Chrome or almost any other app, and Musify puts the words on your wallpaper in time with the music. It has 24 lyric styles and 32 widgets, and can turn Hindi lyrics into Hinglish.</p>
+            <p class="links"><a href="#musify-windows">Get the Windows app</a> <a href="https://github.com/luffy-20-08/musify" target="_blank" rel="noopener">Musify source</a></p>
+          </div>
+        </header>
+        <img class="shot" src="musify.webp" width="1650" height="1050" loading="lazy" alt="The Musify window: lyric styles on the left, a miniature of the desktop with lyrics and widgets in the middle, and font and colour settings on the right" />
+        <p class="note">Lyrics come from LRCLIB, a free community library, so Musify sends it the title and artist of what is playing. The sound your PC plays moves the widgets, and is never recorded or sent.</p>
+        <div class="apk" id="musify-windows">
+          <div>
+            <h3>Get Musify on your Windows PC</h3>
+            <p>See the styles and widgets in action on the Musify site, then download the app there.</p>
+            <a class="btn solid" href="https://musify-ochre.vercel.app/" target="_blank" rel="noopener">Download Musify</a>
+            <p class="apk-meta">Windows 10 or 11, 64-bit, about 47 MB. The download page lists the file’s SHA-256 checksum.</p>
+          </div>
+          <ol>
+            <li><strong>Download Musify.exe</strong> from the Musify site and open it. It installs itself.</li>
+            <li><strong>If Windows warns you,</strong> that’s because the app isn’t signed by a registered publisher. To go ahead, choose “More info”, then “Run anyway”.</li>
+            <li><strong>Play a song.</strong> The lyrics appear on your desktop.</li>
+          </ol>
+        </div>
         <a class="next" href="#background"><span>That’s the last project. Next</span> <strong>Background</strong></a>
       </section>
     </div>
@@ -239,6 +255,7 @@
         <div><dt>AutoShorts AI</dt><dd>Python, FastAPI, Next.js, faster-whisper, FFmpeg, OpenCV, Ollama, Gemini API</dd></div>
         <div><dt>Machine maintenance</dt><dd>Python, scikit-learn, pandas, NumPy, Matplotlib, Weights &amp; Biases</dd></div>
         <div><dt>Wallet</dt><dd>JavaScript, Node.js, Express, MongoDB, JWT, Capacitor, Java, ML Kit</dd></div>
+        <div><dt>Musify</dt><dd>Python, PySide6, NumPy, PyInstaller</dd></div>
         <div><dt><a href="https://luffy-20-08.github.io/Project-Gaming-Website/" target="_blank" rel="noopener">Gaming website</a></dt><dd>HTML and CSS, an early front-end project</dd></div>
       </dl>
     </section>
@@ -270,6 +287,8 @@
     <p>Turns 16:9 streams and long videos into captioned 9:16 shorts. Scores moments by audio energy, hook phrases and speaking pace, with optional LLM ranking. 15 layouts and 15 caption styles.</p>
     <h3>Wallet (Express, MongoDB, JWT, Capacitor, ML Kit)</h3>
     <p>Income and expense tracker for web and Android. Reads UPI payment screenshots into entries and asks for confirmation when unsure. PDF, Excel and CSV export. Live at wallet-ochre-tau.vercel.app. Android APK at wallet-download.vercel.app.</p>
+    <h3>Musify (Python, PySide6, NumPy, PyInstaller)</h3>
+    <p>Windows desktop app that shows time-synced lyrics and music widgets for whatever is playing. 24 lyric styles, 32 widgets and one-click updates. Download at musify-ochre.vercel.app.</p>
     <h3>Machine maintenance (Python, scikit-learn, Weights &amp; Biases)</h3>
     <p>300-tree random forest on the AI4I 2020 dataset. Catches 50 of 68 failures in 2,000 test readings, with 23 false alarms.</p>
     <h2>Education</h2>
